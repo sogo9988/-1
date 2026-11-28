@@ -1864,6 +1864,7 @@ function bgSlotCount_() {
 <h3 data-i18n="adjust_title">棧板/料號變更異動</h3>
 <p style="font-size:12px; color:gray;" data-i18n="adjust_hint">請輸入棧板號或料號其中一項（或都輸入）查詢，勾選要異動的項目並直接修改棧板號、料號或片數。</p>
 <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; align-items: center;">
+  <label><span data-i18n="label_warehouse">庫別：</span><input type="text" id="adjust-warehouse" style="width: 100px;"></label>
   <label><span data-i18n="label_pallet">棧板號：</span><input type="text" id="adjust-pallet" style="width: 130px;"></label>
   <label><span data-i18n="label_partno">料號：</span><input type="text" id="adjust-partno" style="width: 160px;"></label>
   <button class="btn-std" onclick="searchAdjustRows()" style="background:#607D8B; color:white;" data-i18n="btn_search">查詢</button>
@@ -2854,7 +2855,8 @@ const I18N = {
     alert_pick_need_qty_or_all: "已勾選「{part}」但尚未選擇「全出庫」或輸入出貨數量，請完成後再確認！",
     alert_pick_qty_invalid: "「{part}」的出貨數量必須是大於 0 的數字！",
     adjust_title: "棧板/料號變更異動",
-    adjust_hint: "請輸入棧板號或料號其中一項（或都輸入）查詢，勾選要異動的項目並直接修改棧板號、料號或片數。",
+    adjust_hint: "請輸入庫別、棧板號、料號其中一項（可多項併用）查詢，勾選要異動的項目並直接修改庫別、棧板號、料號或片數。",
+    adjust_truncated: "符合條件共 {total} 筆，畫面只顯示前 {shown} 筆，請再加上棧板號或料號縮小範圍。",
     adjust_th_select: "勾選",
     btn_confirm_adjust: "確認異動內容",
     btn_delete_adjust: "刪除勾選項目",
@@ -2863,7 +2865,7 @@ const I18N = {
     adjust_confirm_title: "請確認異動內容",
     adjust_th_before: "異動前",
     adjust_th_after: "異動後",
-    alert_adjust_need_search: "請至少輸入棧板號或料號其中一項！",
+    alert_adjust_need_search: "請至少輸入庫別、棧板號或料號其中一項！",
     alert_adjust_need_select: "請至少勾選一項要異動的資料，並修改棧板號、料號或片數其中一項！",
     adjust_no_change_row: "（此列已勾選但未修改任何欄位，將被忽略）",
     success_pick_out: "【操作者: {user}】\\n發貨完成！本次共出庫 {qty} 片。",
@@ -3503,7 +3505,8 @@ const I18N = {
     alert_pick_need_qty_or_all: 'Item "{part}" is checked but no outbound method was chosen \u2014 please pick "Full Outbound" or enter a quantity!',
     alert_pick_qty_invalid: 'The outbound quantity for "{part}" must be a number greater than 0!',
     adjust_title: "Pallet/Part Adjustment",
-    adjust_hint: "Enter a pallet no. and/or part no. to search, then check the items to adjust and edit the pallet no., part no. or quantity directly.",
+    adjust_hint: "Enter a warehouse, pallet no. and/or part no. (any one or several together) to search, then check the items to adjust and edit the warehouse, pallet no., part no. or quantity directly.",
+    adjust_truncated: "The filter matches {total} rows; only the first {shown} are shown. Add a pallet no. or part no. to narrow it down.",
     adjust_th_select: "Select",
     btn_confirm_adjust: "Confirm Adjustment",
     btn_delete_adjust: "Delete Selected",
@@ -3512,7 +3515,7 @@ const I18N = {
     adjust_confirm_title: "Please Confirm the Adjustment",
     adjust_th_before: "Before",
     adjust_th_after: "After",
-    alert_adjust_need_search: "Please enter a pallet no. or part no.!",
+    alert_adjust_need_search: "Please enter at least a warehouse, pallet no. or part no.!",
     alert_adjust_need_select: "Please check at least one item and change its pallet no., part no. or quantity!",
     adjust_no_change_row: "(This row is checked but nothing was changed, so it will be ignored)",
     success_pick_out: "[Operator: {user}]\\nOutbound complete! {qty} pcs shipped out in total.",
@@ -8345,8 +8348,9 @@ function initAdjustPage() {
 function searchAdjustRows() {
   const pallet = document.getElementById('adjust-pallet').value.trim().toUpperCase();
   const partNo = document.getElementById('adjust-partno').value.trim().toUpperCase();
+  const warehouse = document.getElementById('adjust-warehouse').value.trim().toUpperCase();
 
-  if (!pallet && !partNo) {
+  if (!pallet && !partNo && !warehouse) {
     alert(tr('alert_adjust_need_search'));
     return;
   }
@@ -8364,6 +8368,9 @@ function searchAdjustRows() {
     }
 
     currentAdjustRows = res.list;
+    if (res.truncated) {   // 只用庫別等寬鬆條件查詢時，符合的筆數可能很多：畫面最多顯示 500 筆
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#E65100;">${tr('adjust_truncated', { total: res.total, shown: res.list.length })}</td></tr>`;
+    }
     res.list.forEach((row, idx) => {
       let tr2 = document.createElement('tr');
       tr2.innerHTML = `
@@ -8376,7 +8383,7 @@ function searchAdjustRows() {
       `;
       tbody.appendChild(tr2);
     });
-  }).queryForAdjust({ pallet: pallet, partNo: partNo });
+  }).queryForAdjust({ pallet: pallet, partNo: partNo, warehouse: warehouse });
 }
 
 let currentAdjustMode = 'edit'; // 'edit' 或 'delete'
