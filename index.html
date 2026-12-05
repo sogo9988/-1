@@ -1077,6 +1077,7 @@ function bgSlotCount_() {
   <button style="background:#6A1B9A; color:white;" onclick="goToLeaveSettings()" data-i18n="exec_menu_leave_settings">假勤設定（月曆圖與假別）</button>
   <button style="background:#37474F; color:white;" onclick="goToAccounts()" data-i18n="exec_menu_users">使用者與權限</button>
   <button style="background:#0277BD; color:white;" onclick="goToSnm()" data-i18n="exec_menu_snm">全庫存比對（Excel 上拋）</button>
+  <button style="background:#6D4C41; color:white;" onclick="goToRawRules()" data-i18n="exec_menu_rawrules">原料料號規則</button>
 <button onclick="executorLogout()" style="background:#666; color:white;" data-i18n="back_home">回首頁</button>
 </div>
 </div>
@@ -1481,12 +1482,55 @@ function bgSlotCount_() {
   <br><button onclick="showPage('page-executor-menu')" style="background:#666; color:white;" data-i18n="inv_back">回上一頁</button>
 </div>
 
+<!-- 原料入庫（序號入庫裡的一種）：條碼很長，依「料號規則」取料號，第 3 段是數量；資料存進序號列表 -->
+<div id="page-inbound-raw" class="page" style="margin-top:30px;">
+  <h3 style="text-align:center;" data-i18n="rw_title">原料入庫</h3>
+  <p class="snl-note" data-i18n="rw_note">原料條碼以「|」分段：第 1 段依「料號規則」取出料號，第 3 段是數量。資料和序號入庫一樣存進序號列表，SN 就是整串條碼；倉別要自己輸入。</p>
+  <div style="max-width:760px; margin:0 auto;">
+    <div class="dv-row"><label data-i18n="rw_wh">倉別：</label><input id="rw-wh" autocomplete="off" oninput="this.value=this.value.toUpperCase()">
+      <label style="width:auto;" data-i18n="rw_pal">棧板號：</label><input id="rw-pal" autocomplete="off" oninput="this.value=this.value.toUpperCase()" data-i18n-ph="rw_pal_ph" placeholder="（可空白）"></div>
+    <div class="dv-row"><label data-i18n="rw_scan">刷條碼：</label>
+      <input id="rw-scan" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();rawScanSubmit_();}">
+      <button type="button" class="btn-cam-inline" onclick="openCameraModal('rw-scan')" data-i18n="btn_camera">📷 相機</button>
+      <button type="button" class="btn-std" style="background:#2196F3; color:white; flex:none;" onclick="rawScanSubmit_()" data-i18n="rw_add">加入</button></div>
+    <div id="rw-msg" style="min-height:20px; font-weight:bold; color:#c62828; margin:4px 0;"></div>
+    <div id="rw-list-title" class="snl-pallet"></div>
+    <div id="rw-list" class="scroll-result-box" style="max-height:48vh; overflow:auto;"></div>
+    <div class="dv-row" style="margin-top:10px;"><label data-i18n="rw_user">操作者帳號</label><input id="rw-user" autocomplete="username">
+      <label style="width:auto;" data-i18n="rw_pass">密碼</label><input id="rw-pass" type="password" autocomplete="current-password"></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin:8px 0;">
+      <button class="btn-std" style="background:#2E7D32; color:white;" onclick="rawSubmit()" data-i18n="rw_submit">確認入庫</button>
+      <button class="btn-std" style="background:#B71C1C; color:white;" onclick="rawClear()" data-i18n="rw_clear">清空清單</button>
+    </div>
+  </div>
+  <div style="text-align:center; margin-top:10px;">
+    <button onclick="showPage('page-inbound-choice')" style="background:#666; color:white;" data-i18n="inv_back">回上一頁</button>
+  </div>
+</div>
+
+<!-- 執行者專區：原料料號規則 -->
+<div id="page-executor-rawrules" class="page" style="text-align:center; margin-top:40px;">
+  <h3 data-i18n="rr_title">原料料號規則</h3>
+  <div style="max-width:700px; margin:0 auto; text-align:left;">
+    <p class="snl-note" style="text-align:left;" data-i18n="rr_note">預設：料號 ＝ 第一個「-」之前。例外請每行寫一條「前綴:第幾個 -」，例如 109-:3 代表 109- 開頭的，料號取到第 3 個「-」之前。</p>
+    <textarea id="rr-rules" spellcheck="false" style="width:100%; height:120px; font-size:16px; box-sizing:border-box;" oninput="rrTest()"></textarea>
+    <div style="margin:8px 0;"><button class="btn-std" style="background:#2E7D32; color:white;" onclick="rrSave()" data-i18n="rr_save">儲存規則</button>
+      <span id="rr-status" style="margin-left:8px; color:#00695C; font-weight:bold;"></span></div>
+    <hr style="margin:14px 0;">
+    <b data-i18n="rr_test_title">測試條碼（用上面的規則，不用先儲存）</b>
+    <div class="dv-row" style="margin-top:6px;"><input id="rr-test" autocomplete="off" oninput="rrTest()" data-i18n-ph="rr_test_ph" placeholder="貼上一個原料條碼"></div>
+    <div id="rr-test-result" class="lv-card" style="display:none;"></div>
+  </div>
+  <br><button onclick="showPage('page-executor-menu')" style="background:#666; color:white;" data-i18n="inv_back">回上一頁</button>
+</div>
+
 <!-- 2.5 入庫模式選擇頁 -->
 <div id="page-inbound-choice" class="page page-menu" data-lv="3">
 <div class="menu-box">
 <h3 data-i18n="inbound_choice_title">請選擇入庫方式</h3>
 <div class="menu-grid">
 <button style="background: #2196F3; color:white;" onclick="initInboundPage()" data-i18n="inbound_choice_bysn">新增(序號)入庫資料</button>
+<button style="background: #795548; color:white;" onclick="goToRawInbound()" data-i18n="inbound_choice_raw">原料入庫</button>
 <button style="background: #009688; color:white;" onclick="initPartInboundPage()" data-i18n="inbound_choice_bypart">以料號入庫</button>
 <button onclick="goHome()" style="background:#666; color:white;" data-i18n="back_home">回首頁</button>
 </div>
@@ -2446,6 +2490,45 @@ const I18N = {
     exec_menu_inventory: "庫存資料維護",
     exec_menu_appearance: "背景圖與畫面設定",
     exec_menu_dataview: "資料檢視與匯出",
+    inbound_choice_raw: "原料入庫",
+    exec_menu_rawrules: "原料料號規則",
+    rw_title: "原料入庫",
+    rw_note: "原料條碼以「|」分段：第 1 段依「料號規則」取出料號，第 3 段是數量。資料和序號入庫一樣存進序號列表，SN 就是整串條碼；倉別要自己輸入。",
+    rw_wh: "倉別：",
+    rw_pal: "棧板號：",
+    rw_pal_ph: "（可空白）",
+    rw_scan: "刷條碼：",
+    rw_add: "加入",
+    rw_user: "操作者帳號",
+    rw_pass: "密碼",
+    rw_th_wh: "倉別",
+    rw_th_pal: "棧板",
+    rw_th_part: "料號",
+    rw_th_qty: "數量",
+    rw_th_code: "條碼",
+    rw_list_title: "待入庫清單：{n} 筆，數量合計 {q}",
+    rw_empty: "還沒有刷入任何條碼",
+    rw_warn_format: "⚠ 條碼格式不符，請手動確認料號與數量",
+    rw_warn_missing: "⚠ 料號或數量不正確",
+    rw_remove: "移除",
+    rw_clear: "清空清單",
+    rw_clear_confirm: "確定要清空待入庫清單嗎？",
+    rw_submit: "確認入庫",
+    rw_need_wh: "請先輸入倉別！",
+    rw_dup_list: "這個條碼已經在待入庫清單裡了，沒有重複加入。",
+    rw_empty_submit: "清單是空的，請先刷條碼！",
+    rw_bad_rows: "第 {n} 筆的料號或數量不正確，請修正後再送出！",
+    rw_confirm_nopal: "有 {n} 筆沒有棧板號，確定要入庫嗎？",
+    rw_confirm: "確定要將 {n} 筆原料（數量合計 {q}）入庫嗎？",
+    rw_submit_fail: "入庫失敗",
+    rr_title: "原料料號規則",
+    rr_note: "預設：料號 ＝ 第一個「-」之前。例外請每行寫一條「前綴:第幾個 -」，例如 109-:3 代表 109- 開頭的，料號取到第 3 個「-」之前。",
+    rr_save: "儲存規則",
+    rr_saved: "已儲存！",
+    rr_test_title: "測試條碼（用上面的規則，不用先儲存）",
+    rr_test_ph: "貼上一個原料條碼",
+    rr_test_result: "料號：{part}　數量：{qty}",
+    rr_test_bad: "（格式不符：需要至少 3 段，第 3 段要是大於 0 的數量）",
     exec_menu_snm: "全庫存比對（Excel 上拋）",
     snm_title: "🔎 全庫存比對",
     snm_note: "每次用 Excel 上拋（A 倉別、B 料號、C SN，一次最多 30,000 筆）：先更新「全庫存比對資料庫」（同一個 SN 以最新上拋的為主），再比對所有有序號的庫存，倉別或料號不一樣的就更正成比對資料庫的；其他欄位（棧板、數量、箱號…）完全不動。",
@@ -2516,6 +2599,12 @@ const I18N = {
     snl_sheet_total: "序號總計",
     snl_sheet_flat: "序號明細",
     sn_dup_note: "另有 {n} 筆序號已經在序號列表裡（或同一批重複出現），已略過、沒有重複入庫：{list}",
+    sn_replaced_note: "有 {n} 筆序號原本就在庫存裡，已經用這次的資料取代、舊的已刪除（庫存總表裡同序號的舊資料另外刪除 {leg} 筆）：",
+    sn_filedup_note: "檔案內重複的序號 {n} 筆，以最後一列（最新）為準。",
+    snr_pallet: "棧板",
+    snr_wh: "倉別",
+    snr_part: "料號",
+    snr_qty: "數量",
     batch_over_limit: "【錯誤】序號超過上限！一次最多 {max} 筆，檔案裡還有 {n} 筆在第 {max1} 列之後，已立即停止動作，請拆成多個檔案上傳。",
     pallet_sn_only: "此棧板在「序號列表」裡有 {n} 筆序號（數量 {qty}），庫存總表沒有資料。整棧板發料會一併刪除這些序號。",
     pallet_sn_note: "另有序號列表 {n} 筆（數量 {qty}），會一併出庫。",
@@ -2862,7 +2951,7 @@ const I18N = {
     btn_skip_home: "不查看，直接回首頁",
     exception_list_title: "未在庫房中找到的異常序號：",
     batch_title: "批量上傳 (Excel 序號)",
-    batch_hint: "請上傳檔名為 <b>K01USN</b> 的 Excel 檔案。第 1 列是標題，A〜F 欄依序為：<b>倉別、料號、SN、數量、棧板號、箱號</b>；資料從第 2 列開始，最多 10,000 筆。<b>SN 為必填</b>，其他欄位可以空白，數量空白預設為 1。倉別或料號空白時，如果這個序號已經在「全庫存比對資料庫」裡，會自動帶入正確的倉別、料號。",
+    batch_hint: "請上傳檔名為 <b>K01USN</b> 的 Excel 檔案。第 1 列是標題，A〜F 欄依序為：<b>倉別、料號、SN、數量、棧板號、箱號</b>；資料從第 2 列開始，最多 10,000 筆。<b>SN 為必填</b>，其他欄位可以空白，數量空白預設為 1。倉別或料號空白時，如果這個序號已經在「全庫存比對資料庫」裡，會自動帶入正確的倉別、料號。<b>序號重複時以最新（這次上傳）的為主，舊的會被刪除。</b>",
     label_op_type: "操作類型：",
     radio_in: "入庫",
     radio_out: "出庫(發料)",
@@ -2995,7 +3084,7 @@ const I18N = {
     exception_batch_out: "批量發料處理完畢！成功發料移除 {n} 個序號。但其中有 {m} 個序號「不存在於庫房中」，請選擇是否檢視。",
     batch_confirm_summary_html: '<p><strong>操作類型：</strong>{mode}</p><p><strong>棧板號：</strong>{pallet}</p><p><strong>庫別：</strong>{wh}</p><p><strong>料號：</strong>{part}</p><p><strong>檔案內共讀取到序號：</strong><span style="color:blue; font-size:20px;">{count}</span> 筆</p><p style="color:#d32f2f;">請確認以上總數無誤，確認送出後才會實際寫入/移除庫存資料。</p>',
     batch_confirm_summary_out_html: '<p><strong>操作類型：</strong>{mode}</p><p><strong>檔案內共讀取到序號：</strong><span style="color:blue; font-size:20px;">{count}</span> 筆</p><p style="color:#d32f2f;">系統將依序號比對庫存總表並直接移除，不限棧板／庫別／料號；請確認以上總數無誤，確認送出後才會實際移除庫存資料。</p>',
-    batch_confirm_summary_sn_html: "<p><strong>操作類型：</strong>{mode}</p><p><strong>檔案內共讀取到序號：</strong><span style=\"color:blue; font-size:20px;\">{count}</span> 筆，數量合計 <b>{qty}</b></p><p><strong>棧板：</strong>{pallets} 個（棧板號空白 {bl} 筆）</p><p><strong>空白欄位：</strong>倉別 {bw} 筆、料號 {bp} 筆（序號已在全庫存比對資料庫的，會自動帶入正確的倉別、料號）</p><p><strong>檔案內重複的序號：</strong>{dup} 筆（只會入庫一筆）</p><p style=\"color:#d32f2f;\">請確認以上資料無誤，確認送出後才會實際寫入序號列表。</p>",
+    batch_confirm_summary_sn_html: "<p><strong>操作類型：</strong>{mode}</p><p><strong>檔案內共讀取到序號：</strong><span style=\"color:blue; font-size:20px;\">{count}</span> 筆，數量合計 <b>{qty}</b></p><p><strong>棧板：</strong>{pallets} 個（棧板號空白 {bl} 筆）</p><p><strong>空白欄位：</strong>倉別 {bw} 筆、料號 {bp} 筆（序號已在全庫存比對資料庫的，會自動帶入正確的倉別、料號）</p><p><strong>檔案內重複的序號：</strong>{dup} 筆（以最後一列為準）</p><p>已經在庫存裡的相同序號，會用這次的資料取代，舊的會被刪除。</p><p style=\"color:#d32f2f;\">請確認以上資料無誤，確認送出後才會實際寫入序號列表。</p>",
     success_batch_in_sn: "【操作者: {user}】\n批量上傳完成！成功入庫 {count} 筆序號（數量 {qty}）。",
     batch_sn_err_oldformat: "【錯誤】這是舊版格式（A1 是 USN）。批量上傳序號的格式已經更新：第 1 列標題請依序填 倉別、料號、SN、數量、棧板號、箱號（A〜F 欄），SN 在 C 欄，已立即停止動作！",
     batch_sn_err_header: "【錯誤】第 1 列標題不正確！A〜F 欄請依序為：倉別、料號、SN、數量、棧板號、箱號，已立即停止動作！",
@@ -3140,6 +3229,45 @@ const I18N = {
     exec_menu_inventory: "Inventory Data Maintenance",
     exec_menu_appearance: "Backgrounds & Layout",
     exec_menu_dataview: "Data View & Export",
+    inbound_choice_raw: "Raw Material Inbound",
+    exec_menu_rawrules: "Raw Material Part No. Rules",
+    rw_title: "Raw Material Inbound",
+    rw_note: "Raw material barcodes are split by \"|\": segment 1 gives the part no. (by the part no. rules) and segment 3 is the quantity. Like serial inbound, data goes into the serial list and the SN is the whole barcode; type the warehouse yourself.",
+    rw_wh: "Warehouse:",
+    rw_pal: "Pallet:",
+    rw_pal_ph: "(may be blank)",
+    rw_scan: "Scan barcode:",
+    rw_add: "Add",
+    rw_user: "Operator account",
+    rw_pass: "Password",
+    rw_th_wh: "Wh.",
+    rw_th_pal: "Pallet",
+    rw_th_part: "Part No.",
+    rw_th_qty: "Qty",
+    rw_th_code: "Barcode",
+    rw_list_title: "To be received: {n} rows, total quantity {q}",
+    rw_empty: "No barcode scanned yet",
+    rw_warn_format: "⚠ Barcode format does not match; please check the part no. and quantity",
+    rw_warn_missing: "⚠ Part no. or quantity is invalid",
+    rw_remove: "Remove",
+    rw_clear: "Clear list",
+    rw_clear_confirm: "Clear the list?",
+    rw_submit: "Confirm inbound",
+    rw_need_wh: "Please enter the warehouse first!",
+    rw_dup_list: "This barcode is already in the list and was not added again.",
+    rw_empty_submit: "The list is empty. Scan a barcode first!",
+    rw_bad_rows: "The part no. or quantity of row {n} is invalid. Please fix it before submitting!",
+    rw_confirm_nopal: "{n} row(s) have no pallet no. Continue?",
+    rw_confirm: "Receive {n} raw material rows (total quantity {q})?",
+    rw_submit_fail: "Inbound failed",
+    rr_title: "Raw Material Part No. Rules",
+    rr_note: "Default: part no. = text before the first \"-\". For exceptions write one line per rule, \"prefix:Nth -\"; e.g. 109-:3 means codes starting with 109- take the part no. up to the 3rd \"-\".",
+    rr_save: "Save rules",
+    rr_saved: "Saved!",
+    rr_test_title: "Test a barcode (uses the rules above, no need to save first)",
+    rr_test_ph: "Paste a raw material barcode",
+    rr_test_result: "Part no.: {part}  Qty: {qty}",
+    rr_test_bad: "(format mismatch: needs at least 3 segments and segment 3 must be a quantity > 0)",
     exec_menu_snm: "Full Inventory Reconciliation (Excel)",
     snm_title: "🔎 Full Inventory Reconciliation",
     snm_note: "Upload an Excel file each time (A Warehouse, B Part No., C SN; up to 30,000 rows): the full inventory reference database is updated first (the latest upload wins for the same SN), then all stock with serial numbers is compared and any differing warehouse / part no. is corrected to the reference. Other fields (pallet, quantity, carton ...) are never touched.",
@@ -3210,6 +3338,12 @@ const I18N = {
     snl_sheet_total: "SN Totals",
     snl_sheet_flat: "SN Detail",
     sn_dup_note: "{n} serial number(s) are already in the serial list (or repeated in the same batch) and were skipped, not stored twice: {list}",
+    sn_replaced_note: "{n} serial number(s) were already in stock; they were replaced by this upload and the old records deleted (plus {leg} old record(s) with the same SN deleted from the inventory table):",
+    sn_filedup_note: "{n} serial number(s) were repeated in the file; the last (newest) row was used.",
+    snr_pallet: "Pallet",
+    snr_wh: "Warehouse",
+    snr_part: "Part No.",
+    snr_qty: "Qty",
     batch_over_limit: "[Error] Too many serial numbers! At most {max} per upload; the file has {n} more after row {max1}. Stopped. Please split it into several files.",
     pallet_sn_only: "This pallet has {n} serial number(s) in the serial list (qty {qty}) and nothing in the inventory table. Shipping the whole pallet deletes them too.",
     pallet_sn_note: "The serial list has {n} more (qty {qty}); they are shipped out too.",
@@ -3556,7 +3690,7 @@ const I18N = {
     btn_skip_home: "Skip & Go Home",
     exception_list_title: "SNs Not Found in Inventory:",
     batch_title: "Batch Upload (Excel SN)",
-    batch_hint: "Please upload an Excel file named <b>K01USN</b>. Row 1 is the header; columns A–F are, in order: <b>Warehouse, Part No., SN, Qty, Pallet No., Carton No.</b>; data starts at row 2, up to 10,000 rows. <b>SN is required</b>; the other columns may be blank, and a blank quantity defaults to 1. If Warehouse or Part No. is blank and the SN is already in the \"full inventory reference database\", the correct values are filled in automatically.",
+    batch_hint: "Please upload an Excel file named <b>K01USN</b>. Row 1 is the header; columns A–F are, in order: <b>Warehouse, Part No., SN, Qty, Pallet No., Carton No.</b>; data starts at row 2, up to 10,000 rows. <b>SN is required</b>; the other columns may be blank, and a blank quantity defaults to 1. If Warehouse or Part No. is blank and the SN is already in the \"full inventory reference database\", the correct values are filled in automatically. <b>When an SN is repeated, the newest (this upload) wins and the old record is deleted.</b>",
     label_op_type: "Operation Type:",
     radio_in: "Inbound",
     radio_out: "Outbound",
@@ -3689,7 +3823,7 @@ const I18N = {
     exception_batch_out: 'Batch outbound processing complete! {n} SN(s) were successfully removed. However, {m} SN(s) were "not found in inventory" \u2014 would you like to view them?',
     batch_confirm_summary_html: '<p><strong>Operation Type:</strong>{mode}</p><p><strong>Pallet No.:</strong>{pallet}</p><p><strong>Warehouse:</strong>{wh}</p><p><strong>Part No.:</strong>{part}</p><p><strong>Total SN(s) read from file:</strong><span style="color:blue; font-size:20px;">{count}</span></p><p style="color:#d32f2f;">Please confirm the total is correct \u2014 submitting will actually write/remove inventory data.</p>',
     batch_confirm_summary_out_html: '<p><strong>Operation Type:</strong>{mode}</p><p><strong>Total SN(s) read from file:</strong><span style="color:blue; font-size:20px;">{count}</span></p><p style="color:#d32f2f;">The system will match these SNs against the inventory sheet and remove them directly, regardless of pallet/warehouse/part. Please confirm the total is correct \u2014 submitting will actually remove inventory data.</p>',
-    batch_confirm_summary_sn_html: "<p><strong>Operation Type:</strong>{mode}</p><p><strong>SN(s) read from file:</strong><span style=\"color:blue; font-size:20px;\">{count}</span>, total quantity <b>{qty}</b></p><p><strong>Pallets:</strong>{pallets} (blank pallet no.: {bl} rows)</p><p><strong>Blank cells:</strong>warehouse {bw} rows, part no. {bp} rows (SNs already in the full inventory reference database get the correct warehouse / part filled in automatically)</p><p><strong>Repeated SNs in the file:</strong>{dup} (only one is stored)</p><p style=\"color:#d32f2f;\">Please confirm the data is correct \u2014 submitting will actually write to the serial list.</p>",
+    batch_confirm_summary_sn_html: "<p><strong>Operation Type:</strong>{mode}</p><p><strong>SN(s) read from file:</strong><span style=\"color:blue; font-size:20px;\">{count}</span>, total quantity <b>{qty}</b></p><p><strong>Pallets:</strong>{pallets} (blank pallet no.: {bl} rows)</p><p><strong>Blank cells:</strong>warehouse {bw} rows, part no. {bp} rows (SNs already in the full inventory reference database get the correct warehouse / part filled in automatically)</p><p><strong>Repeated SNs in the file:</strong>{dup} (the last row is used)</p><p>SNs already in stock are replaced by this upload and the old records are deleted.</p><p style=\"color:#d32f2f;\">Please confirm the data is correct \u2014 submitting will actually write to the serial list.</p>",
     success_batch_in_sn: "[Operator: {user}]\nBatch upload complete! {count} SN(s) added inbound (quantity {qty}).",
     batch_sn_err_oldformat: "[Error] This is the old format (A1 is USN). The batch SN format has changed: row 1 must be the header Warehouse, Part No., SN, Qty, Pallet No., Carton No. (columns A–F), with the SN in column C. Stopped.",
     batch_sn_err_header: "[Error] Row 1 header is wrong! Columns A–F must be, in order: Warehouse, Part No., SN, Qty, Pallet No., Carton No. Stopped.",
@@ -3959,6 +4093,9 @@ function handleScannedResult(scannedText) {
         advanced = true;
       } else if (currentTargetInputId === "query-sn-input") {
         querySNData();
+      } else if (currentTargetInputId === "rw-scan") {
+        rawScanSubmit_();            // 原料入庫：掃到就依規則拆出料號、數量並加入清單
+        advanced = true;
       }
     }
   }
@@ -4528,11 +4665,11 @@ var editState = null;
 var viewFrame_ = null;   // 圖片在電腦橫式的實際顯示範圍（有自訂大小／位置時才有值）   // 「畫面設定」調整中的暫存狀態（null＝沒有在調整）
 const PAGE_LEVEL = {
   // 第 1 張（lv1.webp）DOA 大門
-  'page-welcome': 1, 'page-executor-login': 1, 'page-executor-menu': 1, 'page-executor-region': 1, 'page-executor-changelog': 1, 'page-executor-inventory': 1, 'page-executor-appearance': 1, 'page-executor-data': 1, 'page-executor-snm': 1, 'page-executor-users': 1, 'page-executor-leave-approve': 1, 'page-executor-leave-settings': 1,
+  'page-welcome': 1, 'page-executor-login': 1, 'page-executor-menu': 1, 'page-executor-region': 1, 'page-executor-changelog': 1, 'page-executor-inventory': 1, 'page-executor-appearance': 1, 'page-executor-data': 1, 'page-executor-rawrules': 1, 'page-executor-snm': 1, 'page-executor-users': 1, 'page-executor-leave-approve': 1, 'page-executor-leave-settings': 1,
   // 第 2 張（lv2.webp）火鍋
   'page-choice': 2, 'page-designated-menu': 2, 'page-designated-upload': 2, 'page-designated-scan': 2, 'page-success': 2,
   // 第 3 張（lv3.webp）烤肉
-  'page-inbound-choice': 3, 'page-inbound-input': 3, 'page-inbound-part': 3, 'page-inbound-confirm': 3,
+  'page-inbound-choice': 3, 'page-inbound-raw': 3, 'page-inbound-input': 3, 'page-inbound-part': 3, 'page-inbound-confirm': 3,
   // 第 4 張（lv4.webp）野餐
   'page-adjust-search': 4, 'page-adjust-confirm': 4, 'page-rename-search': 4, 'page-rename-confirm': 4,
   // 第 5 張（lv5.webp）準時下班
@@ -6857,11 +6994,29 @@ function snlExport() {
 
 // 入庫結果：重複的序號只存一筆，其餘略過；告訴操作者
 function snDupNote_(res) {
-  if (res && res.duplicateCount > 0) {
-    const el = document.getElementById('success-msg');
-    const list = (res.duplicates || []).join('、') + (res.duplicateCount > (res.duplicates || []).length ? ' …' : '');
-    el.innerText += '\n\n' + tr('sn_dup_note', { n: res.duplicateCount, list: list });
+  if (!res) return;
+  const el = document.getElementById('success-msg');
+  const notes = [];
+  // 批量上傳／原料入庫：重複的序號以這次的為主，舊的已刪除
+  if (res.replacedCount > 0 || res.replacedLegacy > 0) {
+    const lines = (res.replaced || []).slice(0, 10).map(function(r) {
+      const diffs = [];
+      if (r[2] !== r[6]) diffs.push(tr('snr_pallet') + ' ' + (r[2] || '—') + '→' + (r[6] || '—'));
+      if (r[1] !== r[5]) diffs.push(tr('snr_wh') + ' ' + (r[1] || '—') + '→' + (r[5] || '—'));
+      if (r[3] !== r[7]) diffs.push(tr('snr_part') + ' ' + (r[3] || '—') + '→' + (r[7] || '—'));
+      if (Number(r[4]) !== Number(r[8])) diffs.push(tr('snr_qty') + ' ' + r[4] + '→' + r[8]);
+      return r[0] + (diffs.length ? '（' + diffs.join('、') + '）' : '');
+    });
+    notes.push(tr('sn_replaced_note', { n: res.replacedCount || 0, leg: res.replacedLegacy || 0 }) + (lines.length ? '\n' + lines.join('\n') : '') +
+      ((res.replacedCount || 0) > lines.length ? '\n…' : ''));
   }
+  if (res.fileDupCount > 0) notes.push(tr('sn_filedup_note', { n: res.fileDupCount }));
+  // 單筆序號入庫：重複的序號略過
+  if (res.duplicateCount > 0) {
+    const list = (res.duplicates || []).join('、') + (res.duplicateCount > (res.duplicates || []).length ? ' …' : '');
+    notes.push(tr('sn_dup_note', { n: res.duplicateCount, list: list }));
+  }
+  if (notes.length) el.innerText += '\n\n' + notes.join('\n\n');
 }
 
 /* ============================================================
@@ -7030,6 +7185,173 @@ async function snmExport_(batch, btn) {
     XLSX.writeFile(wb, tr('snm_file_prefix') + '_' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '_' + p2(d.getHours()) + p2(d.getMinutes()) + '.xlsx');
   } catch (e) { alert(e.message || String(e)); }
   btn.disabled = false; btn.innerText = label;
+}
+
+/* ============================================================
+ * 原料入庫（序號入庫裡的一種）
+ *  - 原料條碼很長：以「|」分段，第 1 段依「料號規則」取出料號，第 3 段是數量
+ *  - 料號規則：預設＝第一個「-」之前；例外每行「前綴:第幾個 -」（例如 109-:3），由執行者在「原料料號規則」維護
+ *  - 倉別由操作者自己輸入（原料不在全庫存比對資料庫裡，沒辦法自動帶入）
+ *  - 送出走批量入庫（commitBatchUpload），資料存進序號列表，SN ＝ 整串條碼
+ * ============================================================ */
+const RAW_DEFAULT_RULES = '109-:3';
+var rawState = { rules: RAW_DEFAULT_RULES, items: [] };
+
+function rawParseRules_(text) {
+  return String(text || '').split('\n').map(function(l) { return l.trim(); }).filter(Boolean).map(function(l) {
+    const i = l.lastIndexOf(':'); if (i < 1) return null;
+    const n = parseInt(l.slice(i + 1), 10);
+    return n > 0 ? { p: l.slice(0, i).trim().toUpperCase(), n: n } : null;
+  }).filter(Boolean);
+}
+function rawNthDash_(f, n) { let c = 0; for (let i = 0; i < f.length; i++) if (f[i] === '-' && ++c === n) return i; return -1; }
+function rawCutPart_(f, rulesText) {
+  const rules = rawParseRules_(rulesText);
+  for (let k = 0; k < rules.length; k++) {
+    const r = rules[k];
+    if (f.toUpperCase().startsWith(r.p)) { let i = rawNthDash_(f, r.n); if (i <= 0) i = f.lastIndexOf('-'); return i > 0 ? f.slice(0, i) : f; }
+  }
+  const i = f.indexOf('-'); return i > 0 ? f.slice(0, i) : f;
+}
+function rawParseCode_(raw, rulesText) {
+  const seg = raw.split('|'), first = (seg[0] || '').trim(), r = { part: rawCutPart_(first, rulesText), qty: '', ok: seg.length >= 3 };
+  if (seg.length >= 3) {
+    const q = Number(String(seg[2]).replace(/,/g, '').trim());
+    if (isFinite(q) && q > 0) r.qty = String(q); else r.ok = false;
+  }
+  return r;
+}
+function rawMsg_(t) { document.getElementById('rw-msg').innerText = t || ''; }
+function rawFix_(x) { return +Number(x).toFixed(6); }
+
+function goToRawInbound() {
+  let wh = '', u = '';
+  try { wh = localStorage.getItem('k01_raw_wh') || ''; u = localStorage.getItem('k01_leave_user') || ''; rawState.rules = localStorage.getItem('k01_raw_rules') || rawState.rules; } catch (e) {}
+  if (!document.getElementById('rw-wh').value) document.getElementById('rw-wh').value = wh;
+  if (!document.getElementById('rw-user').value) document.getElementById('rw-user').value = u;
+  document.getElementById('rw-pass').value = '';
+  showPage('page-inbound-raw');
+  rawMsg_('');
+  rawRender_();
+  google.script.run.withSuccessHandler(function(res) {      // 料號規則（共用設定）：每次進來都重新讀，執行者改了就會生效
+    if (res && res.success) { rawState.rules = res.rules; try { localStorage.setItem('k01_raw_rules', res.rules); } catch (e) {} }
+  }).getRawRules();
+  document.getElementById('rw-scan').focus();
+}
+function rawScanSubmit_() {
+  const el = document.getElementById('rw-scan');
+  const raw = el.value.trim();
+  el.value = '';
+  if (!raw) return;
+  const wh = document.getElementById('rw-wh').value.trim().toUpperCase();
+  if (!wh) { rawMsg_(tr('rw_need_wh')); document.getElementById('rw-wh').focus(); return; }
+  try { localStorage.setItem('k01_raw_wh', wh); } catch (e) {}
+  const code = raw.toUpperCase();
+  if (rawState.items.some(function(x) { return x.code === code; })) { rawMsg_(tr('rw_dup_list')); el.focus(); return; }
+  const pr = rawParseCode_(raw, rawState.rules);
+  rawState.items.push({ code: code, part: pr.part.toUpperCase(), qty: pr.qty, ok: pr.ok, touched: false, wh: wh, pal: document.getElementById('rw-pal').value.trim().toUpperCase() });
+  rawMsg_('');
+  rawRender_();
+  el.focus();
+}
+function rawRowBad_(x) { return !x.part || !(Number(x.qty) > 0) || (!x.ok && !x.touched); }
+function rawRender_() {
+  const items = rawState.items;
+  rawRefreshTotals_();
+  const box = document.getElementById('rw-list');
+  box.innerHTML = '';
+  if (!items.length) { box.appendChild(apEl_('div', 'lv-card', tr('rw_empty'))); return; }
+  items.forEach(function(x, idx) {
+    const card = apEl_('div', 'lv-card');
+    const head = apEl_('div', ''); head.style.cssText = 'display:flex; align-items:center; gap:8px;';
+    const title = apEl_('b', '', (idx + 1) + '.　' + x.wh + (x.pal ? ' / ' + x.pal : ''));
+    title.style.flex = '1';
+    const rm = document.createElement('button'); rm.textContent = tr('rw_remove'); rm.style.cssText = 'padding:3px 10px; font-size:12px; background:#B71C1C; color:#fff;';
+    rm.onclick = function() { items.splice(idx, 1); rawRender_(); };
+    head.appendChild(title); head.appendChild(rm); card.appendChild(head);
+
+    const row = apEl_('div', ''); row.style.cssText = 'display:flex; gap:8px; flex-wrap:wrap; margin:6px 0; align-items:center;';
+    const lp = apEl_('span', '', tr('rw_th_part')); const pi = document.createElement('input'); pi.value = x.part; pi.style.cssText = 'flex:1; min-width:140px;';
+    const lq = apEl_('span', '', tr('rw_th_qty')); const qi = document.createElement('input'); qi.value = x.qty; qi.inputMode = 'decimal'; qi.style.cssText = 'width:90px;';
+    row.appendChild(lp); row.appendChild(pi); row.appendChild(lq); row.appendChild(qi); card.appendChild(row);
+
+    const code = apEl_('div', '', x.code); code.style.cssText = 'word-break:break-all; font-size:11px; color:#555;';
+    const warn = apEl_('div', ''); warn.style.cssText = 'color:#c62828; font-size:12px; font-weight:bold;';
+    card.appendChild(code); card.appendChild(warn);
+    const refresh = function() {
+      const bad = rawRowBad_(x);
+      card.style.background = bad ? '#FFF3E0' : '';
+      warn.innerText = bad ? tr(x.ok ? 'rw_warn_missing' : 'rw_warn_format') : '';
+    };
+    pi.oninput = function() { x.part = pi.value.toUpperCase(); pi.value = x.part; x.touched = true; refresh(); rawRefreshTotals_(); };
+    qi.oninput = function() { x.qty = qi.value.trim(); x.touched = true; refresh(); rawRefreshTotals_(); };
+    refresh();
+    box.appendChild(card);
+  });
+}
+function rawRefreshTotals_() {          // 修改料號／數量時只更新合計與警告，不重畫整張表（才不會一直失去游標）
+  let q = 0; rawState.items.forEach(function(x) { if (Number(x.qty) > 0) q += Number(x.qty); });
+  document.getElementById('rw-list-title').innerText = tr('rw_list_title', { n: rawState.items.length, q: rawFix_(q) });
+}
+function rawClear() {
+  if (rawState.items.length && !confirm(tr('rw_clear_confirm'))) return;
+  rawState.items = []; rawMsg_(''); rawRender_();
+}
+function rawSubmit() {
+  const items = rawState.items;
+  if (!items.length) { alert(tr('rw_empty_submit')); return; }
+  for (let i = 0; i < items.length; i++) {
+    if (!items[i].part || !(Number(items[i].qty) > 0)) { alert(tr('rw_bad_rows', { n: i + 1 })); return; }
+  }
+  const u = document.getElementById('rw-user').value.trim(), p = document.getElementById('rw-pass').value.trim();
+  if (!u || !p) { alert(tr('lv_need_login')); return; }
+  const noPal = items.filter(function(x) { return !x.pal; }).length;
+  let q = 0; items.forEach(function(x) { q += Number(x.qty); });
+  if (noPal > 0 && !confirm(tr('rw_confirm_nopal', { n: noPal }))) return;
+  if (!confirm(tr('rw_confirm', { n: items.length, q: rawFix_(q) }))) return;
+  const payload = { mode: 'in', username: u, password: p,
+    rows: items.map(function(x) { return { sn: x.code, warehouse: x.wh, partNo: x.part, qty: rawFix_(x.qty), pallet: x.pal, carton: '' }; }) };
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res.success) { alert(res.msg || tr('rw_submit_fail')); return; }
+      try { localStorage.setItem('k01_leave_user', u); } catch (e) {}
+      document.getElementById('success-msg').innerText = tr('success_batch_in_sn', { user: res.username, count: res.count, qty: res.totalQty, fill: 0 });
+      snDupNote_(res);
+      rawState.items = []; document.getElementById('rw-pass').value = '';
+      showPage('page-success');
+    })
+    .withFailureHandler(function(err) { alert(tr('rw_submit_fail') + '：' + err.message); })
+    .commitBatchUpload(payload);
+}
+
+/* ---------- 執行者：原料料號規則 ---------- */
+function goToRawRules() {
+  showPage('page-executor-rawrules');
+  document.getElementById('rr-status').innerText = '';
+  document.getElementById('rr-rules').value = rawState.rules;
+  rrTest();
+  google.script.run.withSuccessHandler(function(res) {
+    if (res && res.success) { rawState.rules = res.rules; document.getElementById('rr-rules').value = res.rules; rrTest(); }
+  }).getRawRules();
+}
+function rrTest() {
+  const raw = document.getElementById('rr-test').value.trim();
+  const box = document.getElementById('rr-test-result');
+  if (!raw) { box.style.display = 'none'; return; }
+  const r = rawParseCode_(raw, document.getElementById('rr-rules').value);
+  box.style.display = 'block';
+  box.innerText = tr('rr_test_result', { part: r.part.toUpperCase() || '—', qty: r.qty || '—' }) + (r.ok ? '' : '　' + tr('rr_test_bad'));
+}
+function rrSave() {
+  const st = document.getElementById('rr-status');
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res.success) { alert(res.msg || ''); return; }
+      rawState.rules = res.rules; try { localStorage.setItem('k01_raw_rules', res.rules); } catch (e) {}
+      st.innerText = tr('rr_saved');
+    })
+    .withFailureHandler(function(err) { alert(err.message); })
+    .adminSaveRawRules(document.getElementById('rr-rules').value, currentExecutorUser, currentExecutorPass);
 }
 
 /* ============================================================
