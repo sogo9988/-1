@@ -1028,6 +1028,7 @@ function bgSlotCount_() {
 <button style="background: #B71C1C; color:white;" onclick="showPage('page-issue-menu')" data-i18n="choice_issue">K01異常帳務區</button>
 <button style="background: #4527A0; color:white;" onclick="showPage('page-designated-menu')" data-i18n="choice_designated">指定序號工作區</button>
 <button style="background: #00897B; color:white;" onclick="goToLeaveMenu()" data-i18n="choice_leave">📅 假勤系統</button>
+<button style="background: #6A1B9A; color:white;" onclick="goToDownloads()" data-i18n="choice_downloads">📥 檔案下載區</button>
 <button style="background: #263238; color:white;" onclick="goToExecutorLogin()" data-i18n="choice_executor">執行者專區</button>
 </div>
 </div>
@@ -1078,6 +1079,7 @@ function bgSlotCount_() {
   <button style="background:#37474F; color:white;" onclick="goToAccounts()" data-i18n="exec_menu_users">使用者與權限</button>
   <button style="background:#0277BD; color:white;" onclick="goToSnm()" data-i18n="exec_menu_snm">全庫存比對（Excel 上拋）</button>
   <button style="background:#6D4C41; color:white;" onclick="goToRawRules()" data-i18n="exec_menu_rawrules">原料料號規則</button>
+  <button style="background:#00695C; color:white;" onclick="goToDownloadAdmin()" data-i18n="exec_menu_downloads">檔案下載區管理</button>
 <button onclick="executorLogout()" style="background:#666; color:white;" data-i18n="back_home">回首頁</button>
 </div>
 </div>
@@ -1570,6 +1572,42 @@ function bgSlotCount_() {
   <div style="text-align:center; margin-top:10px;">
     <button onclick="showPage('page-query-choice')" style="background:#666; color:white;" data-i18n="inv_back">回上一頁</button>
   </div>
+</div>
+
+<!-- 檔案下載區（所有人）：下載執行者放上來的 Excel 等檔案，也可以下載最新版系統網頁 -->
+<div id="page-downloads" class="page" style="margin-top:30px;">
+  <h3 style="text-align:center;" data-i18n="dl_title">📥 檔案下載區</h3>
+  <div style="max-width:760px; margin:0 auto;">
+    <div class="lv-card">
+      <b data-i18n="dl_html_title">🌐 最新版系統網頁（HTML）</b>
+      <p style="font-size:12px; color:#666; margin:4px 0 8px;" data-i18n="dl_html_desc">把目前網站正在使用的最新版系統網頁存成一個檔案。剛更新後，網站最多可能要等約 10 分鐘才會是最新版。</p>
+      <button class="btn-std" style="background:#1565C0; color:white;" onclick="dlGetLatestHtml()" data-i18n="dl_html_btn">下載最新版 HTML</button>
+      <span id="dl-html-status" style="margin-left:8px; font-size:13px; color:#2E7D32; font-weight:bold;"></span>
+    </div>
+    <div class="dv-row" style="margin-top:12px;"><input id="dl-search" oninput="dlRender_()" data-i18n-ph="dl_search_ph" placeholder="搜尋檔名／說明"></div>
+    <div id="dl-list"></div>
+  </div>
+  <div style="text-align:center; margin-top:10px;">
+    <button onclick="goHome()" style="background:#666; color:white;" data-i18n="back_home">回首頁</button>
+  </div>
+</div>
+
+<!-- 執行者專區：檔案下載區管理（上傳 Excel 等檔案，供其他使用者下載） -->
+<div id="page-executor-downloads" class="page" style="text-align:center; margin-top:40px;">
+  <h3 data-i18n="dl_admin_title">📥 檔案下載區管理</h3>
+  <div style="max-width:720px; margin:0 auto; text-align:left;">
+    <p class="snl-note" style="text-align:left;" data-i18n="dl_admin_note">上傳的檔案會出現在首頁的「檔案下載區」，所有使用者都可以下載。可以上傳 Excel、HTML、PDF、Word、PowerPoint、文字檔、壓縮檔，單一檔案上限約 8 MB。</p>
+    <div class="lv-card">
+      <div class="dv-row"><label data-i18n="dl_choose">選擇檔案</label><input type="file" id="dl-file" accept=".xlsx,.xls,.xlsm,.csv,.html,.htm,.pdf,.docx,.doc,.pptx,.txt,.zip" onchange="dlFileChosen(this)"></div>
+      <div class="dv-row"><label data-i18n="dl_f_title">顯示名稱</label><input id="dl-title" maxlength="100"></div>
+      <div class="dv-row"><label data-i18n="dl_f_note">說明</label><input id="dl-note" maxlength="300" data-i18n-ph="dl_note_ph" placeholder="（選填）例如：盤點用表單 2026/12 版"></div>
+      <div style="margin:8px 0;"><button class="btn-std" style="background:#2E7D32; color:white;" onclick="dlUpload()" data-i18n="dl_upload">上傳</button>
+        <span id="dl-up-status" style="margin-left:8px; font-weight:bold; color:#00695C;"></span></div>
+    </div>
+    <h4 data-i18n="dl_admin_list">目前的檔案</h4>
+    <div id="dl-admin-list"></div>
+  </div>
+  <br><button onclick="showPage('page-executor-menu')" style="background:#666; color:white;" data-i18n="inv_back">回上一頁</button>
 </div>
 
 <!-- 2.5 入庫模式選擇頁 -->
@@ -2539,6 +2577,38 @@ const I18N = {
     exec_menu_inventory: "庫存資料維護",
     exec_menu_appearance: "背景圖與畫面設定",
     exec_menu_dataview: "資料檢視與匯出",
+    choice_downloads: "📥 檔案下載區",
+    exec_menu_downloads: "檔案下載區管理",
+    dl_title: "📥 檔案下載區",
+    dl_html_title: "🌐 最新版系統網頁（HTML）",
+    dl_html_desc: "把目前網站正在使用的最新版系統網頁存成一個檔案。剛更新後，網站最多可能要等約 10 分鐘才會是最新版。",
+    dl_html_btn: "下載最新版 HTML",
+    dl_html_saved: "已下載（{kb} KB）",
+    dl_html_fail: "下載失敗。請從網站網址（不是直接開檔案）開啟系統後再試。",
+    dl_search_ph: "搜尋檔名／說明",
+    dl_none: "目前沒有檔案",
+    dl_loading: "讀取中...",
+    dl_download: "下載",
+    dl_meta: "{name}　·　{size}　·　{at}　·　{by}",
+    dl_fail: "操作失敗",
+    dl_admin_title: "📥 檔案下載區管理",
+    dl_admin_note: "上傳的檔案會出現在首頁的「檔案下載區」，所有使用者都可以下載。可以上傳 Excel、HTML、PDF、Word、PowerPoint、文字檔、壓縮檔，單一檔案上限約 8 MB。",
+    dl_choose: "選擇檔案",
+    dl_f_title: "顯示名稱",
+    dl_f_note: "說明",
+    dl_note_ph: "（選填）例如：盤點用表單 2026/12 版",
+    dl_upload: "上傳",
+    dl_uploading: "上傳中...",
+    dl_uploaded: "已上傳！",
+    dl_need_file: "請先選擇要上傳的檔案！",
+    dl_too_big: "檔案太大了，單一檔案上限約 8 MB！",
+    dl_bad_ext: "不能上傳這種檔案，只能上傳：{list}",
+    dl_admin_list: "目前的檔案",
+    dl_edit: "修改",
+    dl_edit_title_prompt: "顯示名稱：",
+    dl_edit_note_prompt: "說明（可以留空）：",
+    dl_delete: "刪除",
+    dl_delete_confirm: "確定要刪除「{name}」嗎？刪除後大家就下載不到了。",
     query_print: "🖨️ 列印盤點單",
     pr_title: "🖨️ 列印盤點單",
     pr_tab_pallet: "棧板盤點單（A4）",
@@ -3316,6 +3386,38 @@ const I18N = {
     exec_menu_inventory: "Inventory Data Maintenance",
     exec_menu_appearance: "Backgrounds & Layout",
     exec_menu_dataview: "Data View & Export",
+    choice_downloads: "📥 File Downloads",
+    exec_menu_downloads: "File Downloads Admin",
+    dl_title: "📥 File Downloads",
+    dl_html_title: "🌐 Latest system page (HTML)",
+    dl_html_desc: "Saves the latest system page the website is serving right now as a file. Right after an update the site may take up to about 10 minutes to serve the newest version.",
+    dl_html_btn: "Download latest HTML",
+    dl_html_saved: "Downloaded ({kb} KB)",
+    dl_html_fail: "Download failed. Open the system from the website address (not directly from a file) and try again.",
+    dl_search_ph: "Search file name / note",
+    dl_none: "No files yet",
+    dl_loading: "Loading...",
+    dl_download: "Download",
+    dl_meta: "{name}  ·  {size}  ·  {at}  ·  {by}",
+    dl_fail: "Operation failed",
+    dl_admin_title: "📥 File Downloads Admin",
+    dl_admin_note: "Uploaded files appear in the \"File Downloads\" area on the home page for every user to download. You can upload Excel, HTML, PDF, Word, PowerPoint, text and zip files, up to about 8 MB each.",
+    dl_choose: "Choose file",
+    dl_f_title: "Display name",
+    dl_f_note: "Note",
+    dl_note_ph: "(optional) e.g. Count sheet, Dec 2026 version",
+    dl_upload: "Upload",
+    dl_uploading: "Uploading...",
+    dl_uploaded: "Uploaded!",
+    dl_need_file: "Choose a file to upload first!",
+    dl_too_big: "The file is too big; the limit is about 8 MB per file!",
+    dl_bad_ext: "This file type cannot be uploaded. Allowed: {list}",
+    dl_admin_list: "Current files",
+    dl_edit: "Edit",
+    dl_edit_title_prompt: "Display name:",
+    dl_edit_note_prompt: "Note (may be empty):",
+    dl_delete: "Delete",
+    dl_delete_confirm: "Delete \"{name}\"? Nobody will be able to download it afterwards.",
     query_print: "🖨️ Print Count Sheets",
     pr_title: "🖨️ Print Count Sheets",
     pr_tab_pallet: "Pallet count sheet (A4)",
@@ -4790,7 +4892,7 @@ var editState = null;
 var viewFrame_ = null;   // 圖片在電腦橫式的實際顯示範圍（有自訂大小／位置時才有值）   // 「畫面設定」調整中的暫存狀態（null＝沒有在調整）
 const PAGE_LEVEL = {
   // 第 1 張（lv1.webp）DOA 大門
-  'page-welcome': 1, 'page-executor-login': 1, 'page-executor-menu': 1, 'page-executor-region': 1, 'page-executor-changelog': 1, 'page-executor-inventory': 1, 'page-executor-appearance': 1, 'page-executor-data': 1, 'page-executor-rawrules': 1, 'page-executor-snm': 1, 'page-executor-users': 1, 'page-executor-leave-approve': 1, 'page-executor-leave-settings': 1,
+  'page-welcome': 1, 'page-executor-login': 1, 'page-executor-menu': 1, 'page-executor-region': 1, 'page-executor-changelog': 1, 'page-executor-inventory': 1, 'page-executor-appearance': 1, 'page-executor-data': 1, 'page-executor-downloads': 1, 'page-executor-rawrules': 1, 'page-executor-snm': 1, 'page-executor-users': 1, 'page-executor-leave-approve': 1, 'page-executor-leave-settings': 1,
   // 第 2 張（lv2.webp）火鍋
   'page-choice': 2, 'page-designated-menu': 2, 'page-designated-upload': 2, 'page-designated-scan': 2, 'page-success': 2,
   // 第 3 張（lv3.webp）烤肉
@@ -4802,7 +4904,7 @@ const PAGE_LEVEL = {
   // 第 6 張（lv6.webp）團團圓圓
   'page-batch-upload': 6, 'page-batch-confirm': 6, 'page-query-inventory': 6,
   // 第 7 張（lv7.webp）樹葉右
-  'page-query-choice': 7, 'page-print': 7, 'page-query-snlist': 7, 'page-leave-menu': 7, 'page-leave-board': 7, 'page-leave-mine': 7, 'page-query-empty-pallet': 7, 'page-query-sn': 7,
+  'page-query-choice': 7, 'page-downloads': 7, 'page-print': 7, 'page-query-snlist': 7, 'page-leave-menu': 7, 'page-leave-board': 7, 'page-leave-mine': 7, 'page-query-empty-pallet': 7, 'page-query-sn': 7,
   // 第 8 張（lv8.webp）溫泉
   'page-special-choice': 8, 'page-special-inbound-choice': 8, 'page-special-outbound-choice': 8, 'page-special-sn': 8, 'page-special-part': 8, 'page-special-reason': 8,
   // 第 9 張（lv9.webp）墨鏡貓 NG
@@ -7729,6 +7831,154 @@ function prPrint() {
   const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
   const w = window.open(url, '_blank');
   if (!w) alert(tr('pr_popup'));
+}
+
+/* ============================================================
+ * 檔案下載區：執行者上傳 Excel 等檔案（放在 Supabase Storage 的 downloads），所有人下載
+ *  - 首頁「檔案下載區」：清單＋下載；另有「下載最新版 HTML」（把目前網站正在用的系統網頁存成檔案）
+ *  - 執行者專區「檔案下載區管理」：上傳、修改名稱／說明、刪除
+ * ============================================================ */
+var dlState = { files: [] };
+const DL_ICONS = { xlsx: '📗', xls: '📗', xlsm: '📗', csv: '📗', html: '🌐', htm: '🌐', pdf: '📕', docx: '📘', doc: '📘', pptx: '📙', txt: '📄', zip: '🗜️' };
+const DL_ALLOWED = ['xlsx', 'xls', 'xlsm', 'csv', 'html', 'htm', 'pdf', 'docx', 'doc', 'pptx', 'txt', 'zip'];
+const DL_MAX_BYTES = 8 * 1024 * 1024;
+function dlExt_(name) { const m = /\.([A-Za-z0-9]+)$/.exec(name || ''); return m ? m[1].toLowerCase() : ''; }
+function dlSize_(n) { n = Number(n) || 0; return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+function dlSave_(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+function goToDownloads() {
+  document.getElementById('dl-search').value = '';
+  document.getElementById('dl-html-status').innerText = '';
+  showPage('page-downloads');
+  dlLoad_();
+}
+function dlLoad_() {
+  ['dl-list', 'dl-admin-list'].forEach(function(id) { const b = document.getElementById(id); b.innerHTML = ''; b.appendChild(apEl_('div', 'lv-card', tr('dl_loading'))); });
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res.success) { ['dl-list', 'dl-admin-list'].forEach(function(id) { const b = document.getElementById(id); b.innerHTML = ''; b.appendChild(apEl_('div', 'lv-card', res.msg || '')); }); return; }
+      dlState.files = res.files; dlRender_();
+    })
+    .withFailureHandler(function(err) { ['dl-list', 'dl-admin-list'].forEach(function(id) { const b = document.getElementById(id); b.innerHTML = ''; b.appendChild(apEl_('div', 'lv-card', err.message)); }); })
+    .listDownloadFiles();
+}
+function dlCard_(f, admin) {
+  const card = apEl_('div', 'lv-card');
+  const top = apEl_('div', ''); top.style.cssText = 'display:flex; gap:8px; align-items:center;';
+  top.appendChild(apEl_('span', '', DL_ICONS[dlExt_(f.fileName)] || '📄')).style.fontSize = '26px';
+  const mid = apEl_('div', ''); mid.style.cssText = 'flex:1; min-width:0;';
+  const t = apEl_('b', '', f.title); t.style.wordBreak = 'break-all'; mid.appendChild(t);
+  const meta = apEl_('div', 'lv-meta', tr('dl_meta', { name: f.fileName, size: dlSize_(f.size), at: f.at, by: f.by })); meta.style.wordBreak = 'break-all'; mid.appendChild(meta);
+  if (f.note) mid.appendChild(apEl_('div', '', f.note)).style.cssText = 'font-size:13px; margin-top:2px;';
+  top.appendChild(mid);
+  const act = apEl_('div', ''); act.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;';
+  const dl = document.createElement('button'); dl.textContent = tr('dl_download'); dl.style.cssText = 'background:#1565C0; color:#fff; padding:6px 14px; font-size:13px;';
+  dl.onclick = function() { dlDownload(f, dl); };
+  act.appendChild(dl);
+  if (admin) {
+    const ed = document.createElement('button'); ed.textContent = tr('dl_edit'); ed.style.cssText = 'background:#6A1B9A; color:#fff; padding:6px 12px; font-size:13px;';
+    ed.onclick = function() { dlEdit(f); };
+    const rm = document.createElement('button'); rm.textContent = tr('dl_delete'); rm.style.cssText = 'background:#C62828; color:#fff; padding:6px 12px; font-size:13px;';
+    rm.onclick = function() { dlDelete(f); };
+    act.appendChild(ed); act.appendChild(rm);
+  }
+  top.appendChild(act);
+  card.appendChild(top);
+  return card;
+}
+function dlRender_() {
+  const q = (document.getElementById('dl-search').value || '').trim().toLowerCase();
+  const list = document.getElementById('dl-list'); list.innerHTML = '';
+  const shown = dlState.files.filter(function(f) { return !q || (f.title + ' ' + f.fileName + ' ' + (f.note || '')).toLowerCase().indexOf(q) >= 0; });
+  if (!shown.length) list.appendChild(apEl_('div', 'lv-card', tr('dl_none')));
+  shown.forEach(function(f) { list.appendChild(dlCard_(f, false)); });
+  const al = document.getElementById('dl-admin-list'); al.innerHTML = '';
+  if (!dlState.files.length) al.appendChild(apEl_('div', 'lv-card', tr('dl_none')));
+  dlState.files.forEach(function(f) { al.appendChild(dlCard_(f, true)); });
+}
+async function dlDownload(f, btn) {
+  const label = btn.textContent; btn.disabled = true; btn.textContent = tr('dl_loading');
+  try {
+    const r = await fetch(f.url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    dlSave_(await r.blob(), f.fileName);
+  } catch (e) {
+    window.open(f.url, '_blank');           // 瀏覽器不讓程式直接下載時，改成開新分頁
+  }
+  btn.disabled = false; btn.textContent = label;
+}
+// 下載最新版系統網頁：重新向網站讀一次目前的網頁原始檔，存成 .html
+async function dlGetLatestHtml() {
+  const st = document.getElementById('dl-html-status'); st.style.color = '#555'; st.innerText = tr('dl_loading');
+  try {
+    if (location.protocol === 'file:') throw new Error('file');
+    const base = location.href.split('#')[0].split('?')[0];
+    const r = await fetch(base + '?_=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const text = await r.text();
+    let name = decodeURIComponent((base.split('/').pop() || '')); if (!/\.html?$/i.test(name)) name = 'index.html';
+    const d = new Date(), p2 = function(n) { return String(n).padStart(2, '0'); };
+    dlSave_(new Blob([text], { type: 'text/html;charset=utf-8' }), name.replace(/\.html?$/i, '') + '_' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '.html');
+    st.style.color = '#2E7D32'; st.innerText = tr('dl_html_saved', { kb: Math.round(text.length / 1024) });
+  } catch (e) { st.style.color = '#c62828'; st.innerText = tr('dl_html_fail'); }
+}
+
+/* ---------- 執行者：上傳／修改／刪除 ---------- */
+function goToDownloadAdmin() {
+  showPage('page-executor-downloads');
+  document.getElementById('dl-file').value = ''; document.getElementById('dl-title').value = ''; document.getElementById('dl-note').value = '';
+  document.getElementById('dl-up-status').innerText = '';
+  dlLoad_();
+}
+function dlFileChosen(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  if (DL_ALLOWED.indexOf(dlExt_(f.name)) < 0) { alert(tr('dl_bad_ext', { list: DL_ALLOWED.join('、') })); input.value = ''; return; }
+  if (f.size > DL_MAX_BYTES) { alert(tr('dl_too_big')); input.value = ''; return; }
+  if (!document.getElementById('dl-title').value) document.getElementById('dl-title').value = f.name.replace(/\.[A-Za-z0-9]+$/, '');
+}
+function dlUpload() {
+  const input = document.getElementById('dl-file'), f = input.files && input.files[0];
+  const st = document.getElementById('dl-up-status');
+  if (!f) { alert(tr('dl_need_file')); return; }
+  if (DL_ALLOWED.indexOf(dlExt_(f.name)) < 0) { alert(tr('dl_bad_ext', { list: DL_ALLOWED.join('、') })); return; }
+  if (f.size > DL_MAX_BYTES) { alert(tr('dl_too_big')); return; }
+  st.innerText = tr('dl_uploading');
+  const reader = new FileReader();
+  reader.onerror = function() { st.innerText = ''; alert(tr('dl_fail')); };
+  reader.onload = function() {
+    const b64 = String(reader.result).split(',')[1] || '';
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res.success) { st.innerText = ''; alert(res.msg || tr('dl_fail')); return; }
+        dlState.files = res.files; dlRender_();
+        input.value = ''; document.getElementById('dl-title').value = ''; document.getElementById('dl-note').value = '';
+        st.innerText = tr('dl_uploaded');
+      })
+      .withFailureHandler(function(err) { st.innerText = ''; alert(tr('dl_fail') + '：' + err.message); })
+      .adminUploadDownloadFile(f.name, b64, document.getElementById('dl-title').value.trim(), document.getElementById('dl-note').value.trim(), currentExecutorUser, currentExecutorPass);
+  };
+  reader.readAsDataURL(f);
+}
+function dlEdit(f) {
+  const t = prompt(tr('dl_edit_title_prompt'), f.title); if (t === null) return;
+  const n = prompt(tr('dl_edit_note_prompt'), f.note || ''); if (n === null) return;
+  google.script.run
+    .withSuccessHandler(function(res) { if (!res.success) { alert(res.msg || ''); return; } dlState.files = res.files; dlRender_(); })
+    .withFailureHandler(function(err) { alert(err.message); })
+    .adminUpdateDownloadFile(f.id, t, n, currentExecutorUser, currentExecutorPass);
+}
+function dlDelete(f) {
+  if (!confirm(tr('dl_delete_confirm', { name: f.title }))) return;
+  google.script.run
+    .withSuccessHandler(function(res) { if (!res.success) { alert(res.msg || ''); return; } dlState.files = res.files; dlRender_(); })
+    .withFailureHandler(function(err) { alert(err.message); })
+    .adminDeleteDownloadFile(f.id, currentExecutorUser, currentExecutorPass);
 }
 
 /* ============================================================
