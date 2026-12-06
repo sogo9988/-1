@@ -1419,6 +1419,9 @@ function bgSlotCount_() {
     <div class="dv-row"><label data-i18n="ac_account">帳號</label><input id="ac-account" maxlength="30" autocomplete="off"></div>
     <div class="dv-row"><label data-i18n="ac_password">密碼</label><input id="ac-password" type="password" autocomplete="new-password"></div>
     <div class="dv-row"><label data-i18n="ac_display">備註</label><input id="ac-display" maxlength="20" placeholder=""></div>
+    <div class="dv-row"><label data-i18n="ac_name_zh">中文名</label><input id="ac-name-zh" maxlength="20">
+      <label style="width:auto;" data-i18n="ac_name_en">英文名</label><input id="ac-name-en" maxlength="40"></div>
+    <div style="font-size:12px; color:#666; margin:-2px 0 4px;" data-i18n="ac_name_hint">列印盤點單時，輸入帳號密碼會自動帶入這裡設定的名字。</div>
     <div id="ac-perms-wrap">
       <div style="font-size:13px; font-weight:bold; margin-top:6px;" data-i18n="ac_perms">功能權限</div>
       <div id="ac-perms" class="ac-perms"></div>
@@ -1522,6 +1525,51 @@ function bgSlotCount_() {
     <div id="rr-test-result" class="lv-card" style="display:none;"></div>
   </div>
   <br><button onclick="showPage('page-executor-menu')" style="background:#666; color:white;" data-i18n="inv_back">回上一頁</button>
+</div>
+
+<!-- 列印盤點單：棧板盤點單（A4）／箱盤點單（A4 四小張），打勾要印的項目 -->
+<div id="page-print" class="page" style="margin-top:30px;">
+  <h3 style="text-align:center;" data-i18n="pr_title">🖨️ 列印盤點單</h3>
+  <div style="max-width:760px; margin:0 auto;">
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin:6px 0;">
+      <button id="pr-tab-pallet" class="ap-mode-on" style="padding:6px 14px; font-size:14px;" onclick="prTab('pallet')" data-i18n="pr_tab_pallet">棧板盤點單（A4）</button>
+      <button id="pr-tab-carton" class="ap-mode-off" style="padding:6px 14px; font-size:14px;" onclick="prTab('carton')" data-i18n="pr_tab_carton">箱盤點單（A4 四小張）</button>
+    </div>
+    <p id="pr-tab-note" class="snl-note" style="text-align:left;"></p>
+    <div id="pr-f-carton-wrap" class="dv-row" style="display:none;"><label data-i18n="pr_f_carton">箱號</label><input id="pr-f-carton" onkeydown="if(event.key==='Enter'){prSearch();}"></div>
+    <div class="dv-row"><label data-i18n="snl_pallet">棧板號</label><input id="pr-f-pallet" onkeydown="if(event.key==='Enter'){prSearch();}">
+      <label style="width:auto;" data-i18n="snl_warehouse">倉別</label><input id="pr-f-wh" onkeydown="if(event.key==='Enter'){prSearch();}"></div>
+    <div class="dv-row"><label data-i18n="snl_part">料號</label><input id="pr-f-part" onkeydown="if(event.key==='Enter'){prSearch();}"></div>
+    <div id="pr-opt-sn-wrap"><label style="font-size:13px;"><input type="checkbox" id="pr-opt-sn" checked> <span data-i18n="pr_opt_sn">棧板上「序號列表」的資料也一起統計（取消勾選＝只統計庫存總表）</span></label></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin:8px 0;">
+      <button class="btn-std" style="background:#2196F3; color:white;" onclick="prSearch()" data-i18n="snl_search">查詢</button>
+      <button class="btn-std" style="background:#78909C; color:white;" onclick="prClearFilters()" data-i18n="snl_clear">清除條件</button>
+    </div>
+    <label style="display:block; margin:6px 0; font-weight:bold;"><input type="checkbox" id="pr-all" onchange="prSelectAll(this.checked)"> <span data-i18n="pr_select_all">全選</span></label>
+    <div id="pr-count" class="snl-summary"></div>
+    <div id="pr-list" class="scroll-result-box" style="max-height:42vh; overflow:auto;"></div>
+
+    <div class="lv-card" style="margin-top:12px;">
+      <b data-i18n="pr_settings">列印設定</b>
+      <div class="dv-row" style="margin-top:6px;"><label data-i18n="pr_date">日期</label><input type="date" id="pr-date">
+        <button class="btn-std" style="background:#546E7A; color:white; flex:none; padding:6px 12px;" onclick="prTodayBtn()" data-i18n="pr_today">今天</button></div>
+      <div style="font-size:12px; color:#666; margin:-2px 0 6px;" data-i18n="pr_date_hint">日期預設是今天，可以直接改；清空＝印出空白，讓人手寫。</div>
+      <div class="dv-row"><label data-i18n="lv_f_user">帳號</label><input id="pr-user" autocomplete="username" onchange="prLoadName()">
+        <label style="width:auto;" data-i18n="lv_f_pass">密碼</label><input id="pr-pass" type="password" autocomplete="current-password" onchange="prLoadName()" onkeydown="if(event.key==='Enter'){prLoadName();}"></div>
+      <div id="pr-name-status" style="font-size:12px; min-height:16px;"></div>
+      <div class="dv-row"><label data-i18n="pr_name_mode">姓名顯示</label>
+        <select id="pr-name-mode" onchange="prNameModeChange()">
+          <option value="zh" data-i18n="pr_mode_zh">中文</option><option value="en" data-i18n="pr_mode_en">英文</option><option value="both" data-i18n="pr_mode_both">中文＋英文</option>
+        </select></div>
+      <div class="dv-row"><label data-i18n="pr_inspector">盤點人</label><input id="pr-name" maxlength="40" data-i18n-ph="pr_name_ph" placeholder="輸入帳號密碼自動帶入，也可以手動輸入"></div>
+      <div id="pr-remark-wrap" class="dv-row"><label data-i18n="pr_remark">備註</label><input id="pr-remark" maxlength="30" data-i18n-ph="pr_remark_ph" placeholder="（選填）印在計算程序的右上角"></div>
+      <div id="pr-opt-pallet-wrap"><label style="font-size:13px;"><input type="checkbox" id="pr-opt-pallet" checked> <span data-i18n="pr_opt_pallet">小單上同時印出棧板號</span></label></div>
+    </div>
+    <div style="margin:10px 0;"><button class="btn-std" style="background:#2E7D32; color:white; font-size:18px;" onclick="prPrint()" data-i18n="pr_print">🖨️ 預覽／列印</button></div>
+  </div>
+  <div style="text-align:center; margin-top:10px;">
+    <button onclick="showPage('page-query-choice')" style="background:#666; color:white;" data-i18n="inv_back">回上一頁</button>
+  </div>
 </div>
 
 <!-- 2.5 入庫模式選擇頁 -->
@@ -1784,6 +1832,7 @@ function bgSlotCount_() {
 <button style="background: #00796B; color:white;" onclick="goToInventoryQuery()" data-i18n="btn_inv_query_choice">庫存查詢</button>
 <button style="background: #009688; color:white;" onclick="goToEmptyPalletQuery()" data-i18n="btn_empty_query_choice">空棧板查詢</button>
 <button style="background:#00838F; color:white;" onclick="goToSnList()" data-i18n="query_snlist">🔢 序號庫存列表</button>
+  <button style="background:#455A64; color:white;" onclick="goToPrint()" data-i18n="query_print">🖨️ 列印盤點單</button>
   <button onclick="goHome()" style="background:#666; color:white;" data-i18n="back_home">回首頁</button>
 </div>
 </div>
@@ -2490,6 +2539,44 @@ const I18N = {
     exec_menu_inventory: "庫存資料維護",
     exec_menu_appearance: "背景圖與畫面設定",
     exec_menu_dataview: "資料檢視與匯出",
+    query_print: "🖨️ 列印盤點單",
+    pr_title: "🖨️ 列印盤點單",
+    pr_tab_pallet: "棧板盤點單（A4）",
+    pr_tab_carton: "箱盤點單（A4 四小張）",
+    pr_note_pallet: "一個棧板印一張 A4：料號欄印棧板號、架位印倉別（多個倉別用 / 連接）、總數量，計算程序列出這個棧板每個倉別、料號的數量（一頁 11 行，超過會接續下一頁）。",
+    pr_note_carton: "一張 A4 分成 4 小張，一小張一箱：印料號、倉別、數量，計算程序寫「N PCS x 1 BOX = N PCS」。箱號來自序號列表的「箱號」欄。",
+    pr_f_carton: "箱號",
+    pr_opt_sn: "棧板上「序號列表」的資料也一起統計（取消勾選＝只統計庫存總表）",
+    pr_opt_pallet: "小單上同時印出棧板號",
+    pr_select_all: "全選",
+    pr_count: "已選 {sel} / {all} 項，共 {pages} 頁",
+    pr_cut: "（符合條件共 {total} 項，只列出前 {shown} 項，請加條件縮小範圍）",
+    pr_none_pallet: "沒有符合條件的棧板",
+    pr_none_carton: "沒有符合條件的箱號（箱號來自序號列表的「箱號」欄）",
+    pr_item_pallet: "棧板 {p}　倉別 {wh}　{n} 行　總數量 {q}",
+    pr_item_carton: "箱號 {c}　倉別 {wh}　料號 {part}　棧板 {p}　數量 {q}",
+    pr_settings: "列印設定",
+    pr_date: "日期",
+    pr_today: "今天",
+    pr_date_hint: "日期預設是今天，可以直接改；清空＝印出空白，讓人手寫。",
+    pr_name_mode: "姓名顯示",
+    pr_mode_zh: "中文",
+    pr_mode_en: "英文",
+    pr_mode_both: "中文＋英文",
+    pr_inspector: "盤點人",
+    pr_name_ph: "輸入帳號密碼自動帶入，也可以手動輸入",
+    pr_remark: "備註",
+    pr_remark_ph: "（選填）印在計算程序的右上角",
+    pr_name_ok: "已帶入 {u} 的姓名",
+    pr_name_none: "帳號 {u} 還沒有設定姓名，請洽執行者，或在下面手動輸入",
+    pr_need_select: "請先打勾要列印的項目！",
+    pr_print: "🖨️ 預覽／列印",
+    pr_doc_pallet: "棧板盤點單（共 {n} 頁）",
+    pr_doc_carton: "箱盤點單（共 {n} 頁）",
+    pr_popup: "瀏覽器擋住了預覽視窗，請允許這個網站開啟彈出視窗後再按一次。",
+    ac_name_zh: "中文名",
+    ac_name_en: "英文名",
+    ac_name_hint: "列印盤點單時，輸入帳號密碼會自動帶入這裡設定的名字。",
     inbound_choice_raw: "原料入庫",
     exec_menu_rawrules: "原料料號規則",
     rw_title: "原料入庫",
@@ -3229,6 +3316,44 @@ const I18N = {
     exec_menu_inventory: "Inventory Data Maintenance",
     exec_menu_appearance: "Backgrounds & Layout",
     exec_menu_dataview: "Data View & Export",
+    query_print: "🖨️ Print Count Sheets",
+    pr_title: "🖨️ Print Count Sheets",
+    pr_tab_pallet: "Pallet count sheet (A4)",
+    pr_tab_carton: "Carton count sheet (4 per A4)",
+    pr_note_pallet: "One A4 per pallet: the pallet no. goes in the part-no. field, warehouses (joined with /) in the shelf field, plus the total quantity; the calculation area lists the quantity of every warehouse / part no. (11 rows per page; more rows continue on the next page).",
+    pr_note_carton: "One A4 holds 4 small sheets, one carton each: part no., warehouse and quantity, with the calculation \"N PCS x 1 BOX = N PCS\". Carton numbers come from the \"Carton No.\" column of the serial list.",
+    pr_f_carton: "Carton",
+    pr_opt_sn: "Also count the serial list data on the pallet (unchecked = inventory table only)",
+    pr_opt_pallet: "Also print the pallet no. on each small sheet",
+    pr_select_all: "Select all",
+    pr_count: "{sel} / {all} selected, {pages} page(s)",
+    pr_cut: "(the filter matches {total}; only the first {shown} are listed, add a filter to narrow it down)",
+    pr_none_pallet: "No pallet matches",
+    pr_none_carton: "No carton matches (carton numbers come from the \"Carton No.\" column of the serial list)",
+    pr_item_pallet: "Pallet {p}  Wh {wh}  {n} rows  Qty {q}",
+    pr_item_carton: "Carton {c}  Wh {wh}  Part {part}  Pallet {p}  Qty {q}",
+    pr_settings: "Print settings",
+    pr_date: "Date",
+    pr_today: "Today",
+    pr_date_hint: "The date defaults to today and can be changed; clear it to print blanks for handwriting.",
+    pr_name_mode: "Name shown",
+    pr_mode_zh: "Chinese",
+    pr_mode_en: "English",
+    pr_mode_both: "Chinese + English",
+    pr_inspector: "Counted by",
+    pr_name_ph: "Filled in automatically after entering account & password; you can also type it",
+    pr_remark: "Remark",
+    pr_remark_ph: "(optional) printed at the top right of the calculation area",
+    pr_name_ok: "Name of {u} filled in",
+    pr_name_none: "Account {u} has no name set yet. Ask an executor, or type it below",
+    pr_need_select: "Tick the items to print first!",
+    pr_print: "🖨️ Preview / Print",
+    pr_doc_pallet: "Pallet count sheets ({n} pages)",
+    pr_doc_carton: "Carton count sheets ({n} pages)",
+    pr_popup: "The browser blocked the preview window. Allow pop-ups for this site and press the button again.",
+    ac_name_zh: "Chinese name",
+    ac_name_en: "English name",
+    ac_name_hint: "When printing count sheets, entering the account & password fills in the name set here.",
     inbound_choice_raw: "Raw Material Inbound",
     exec_menu_rawrules: "Raw Material Part No. Rules",
     rw_title: "Raw Material Inbound",
@@ -4677,7 +4802,7 @@ const PAGE_LEVEL = {
   // 第 6 張（lv6.webp）團團圓圓
   'page-batch-upload': 6, 'page-batch-confirm': 6, 'page-query-inventory': 6,
   // 第 7 張（lv7.webp）樹葉右
-  'page-query-choice': 7, 'page-query-snlist': 7, 'page-leave-menu': 7, 'page-leave-board': 7, 'page-leave-mine': 7, 'page-query-empty-pallet': 7, 'page-query-sn': 7,
+  'page-query-choice': 7, 'page-print': 7, 'page-query-snlist': 7, 'page-leave-menu': 7, 'page-leave-board': 7, 'page-leave-mine': 7, 'page-query-empty-pallet': 7, 'page-query-sn': 7,
   // 第 8 張（lv8.webp）溫泉
   'page-special-choice': 8, 'page-special-inbound-choice': 8, 'page-special-outbound-choice': 8, 'page-special-sn': 8, 'page-special-part': 8, 'page-special-reason': 8,
   // 第 9 張（lv9.webp）墨鏡貓 NG
@@ -6739,6 +6864,8 @@ function acClearForm() {
   const acc = document.getElementById('ac-account'); acc.readOnly = false; acc.value = '';
   const pw = document.getElementById('ac-password'); pw.value = ''; pw.placeholder = '';
   document.getElementById('ac-display').value = '';
+  document.getElementById('ac-name-zh').value = '';
+  document.getElementById('ac-name-en').value = '';
   document.getElementById('ac-active').checked = true;
   acRenderPermBoxes_(null);
   acKindChange();
@@ -6750,6 +6877,8 @@ function acEdit_(a) {
   const acc = document.getElementById('ac-account'); acc.value = a.username; acc.readOnly = true;
   const pw = document.getElementById('ac-password'); pw.value = ''; pw.placeholder = tr('ac_pw_edit_hint');
   document.getElementById('ac-display').value = a.name || '';
+  document.getElementById('ac-name-zh').value = a.nameZh || '';
+  document.getElementById('ac-name-en').value = a.nameEn || '';
   document.getElementById('ac-active').checked = !!a.active;
   acRenderPermBoxes_(a.perms);
   acKindChange();
@@ -6763,6 +6892,7 @@ function acSave() {
   if (!account) { alert(tr('ac_need_account')); return; }
   if (isNew && pw.trim().length < 4) { alert(tr('ac_need_pw')); return; }
   if (!isNew && pw.trim() && pw.trim().length < 4) { alert(tr('ac_need_pw')); return; }
+  const nameZh = document.getElementById('ac-name-zh').value.trim(), nameEn = document.getElementById('ac-name-en').value.trim();
   let perms = null;
   if (kind === 'user') {
     const sel = Array.prototype.map.call(document.querySelectorAll('#ac-perms input:checked'), function(c) { return c.value; });
@@ -6771,9 +6901,16 @@ function acSave() {
   google.script.run
     .withSuccessHandler(function(res) {
       if (!res.success) { alert(res.msg || ''); return; }
-      acState.accounts = res.accounts; acState.self = res.self;
-      acClearForm(); acRender_();
-      alert(tr('ac_saved'));
+      // 帳號存好後，接著存中文名、英文名（列印盤點單時自動帶入）
+      google.script.run
+        .withSuccessHandler(function(r2) {
+          if (r2 && r2.success) { acState.accounts = r2.accounts; acState.self = r2.self; }
+          else { acState.accounts = res.accounts; acState.self = res.self; if (r2 && r2.msg) alert(r2.msg); }
+          acClearForm(); acRender_();
+          alert(tr('ac_saved'));
+        })
+        .withFailureHandler(function(err) { acState.accounts = res.accounts; acState.self = res.self; acClearForm(); acRender_(); alert(err.message); })
+        .adminSetAccountNames(kind, account, nameZh, nameEn, currentExecutorUser, currentExecutorPass);
     })
     .withFailureHandler(function(err) { alert(err.message); })
     .adminSaveAccount(kind, account, pw, perms, document.getElementById('ac-display').value.trim(), document.getElementById('ac-active').checked, currentExecutorUser, currentExecutorPass);
@@ -6791,6 +6928,8 @@ function acRender_() {
     const card = apEl_('div', 'lv-card');
     const top = apEl_('div', '');
     top.appendChild(apEl_('b', '', a.username));
+    const nm = [a.nameZh, a.nameEn].filter(Boolean).join(' / ');
+    if (nm) top.appendChild(apEl_('span', '', '　' + nm));
     if (a.name) top.appendChild(apEl_('span', '', '（' + a.name + '）'));
     top.appendChild(document.createTextNode('　'));
     top.appendChild(apEl_('span', 'lv-badge ' + (a.active ? 'lv-b-approved' : 'lv-b-rejected'), tr(a.active ? 'ac_status_on' : 'ac_status_off')));
@@ -7352,6 +7491,244 @@ function rrSave() {
     })
     .withFailureHandler(function(err) { alert(err.message); })
     .adminSaveRawRules(document.getElementById('rr-rules').value, currentExecutorUser, currentExecutorPass);
+}
+
+/* ============================================================
+ * 列印盤點單：版面（依你的 Excel「工作表1」「工作表2」）
+ *  - 棧板單：一張 A4，料號欄印棧板號，架位印倉別（多個倉別用 / 連接），總數量，計算程序列出 倉別／料號／數量（一頁 11 行，超過會接續到下一頁）
+ *  - 箱單：一張 A4 分 4 小張（A6），一小張一箱：料號、架位（倉別）、總數量，計算程序寫「N PCS x 1 BOX = N PCS」
+ *  座標都是依原版面（410×585）換成百分比，小張只是把整張縮成一半，所以兩種版面完全一樣
+ * ============================================================ */
+const PR_ROWS_PER_PAGE = 11;
+function prEsc_(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function prFmt_(n) { const v = Number(n); return isFinite(v) ? String(+v.toFixed(6)) : String(n); }
+function prP_(l, t, w, h) { return 'left:' + (l / 4.10).toFixed(3) + '%;top:' + (t / 5.85).toFixed(3) + '%;width:' + (w / 4.10).toFixed(3) + '%;height:' + (h / 5.85).toFixed(3) + '%;'; }
+function prFit_(txt, base) { const n = String(txt).length; return n > 26 ? base * 0.55 : n > 20 ? base * 0.66 : n > 16 ? base * 0.8 : base; }
+
+// 一張單子（slip）：opts = { type:'pallet'|'carton', small:bool, part, shelf, total, rows:[[wh,part,qty]], remark, pageNo, pageCount, name, date:{y,m,d}|null, qty, cartonNo, pallet }
+function prSlipHtml_(o) {
+  const sw = 'var(--sw)';
+  const fs = function(k) { return 'font-size:calc(' + sw + ' * ' + k + ');'; };
+  let h = '<div class="slip' + (o.small ? ' sm' : '') + '">';
+  h += '<div class="ab frame" style="' + prP_(14, 5, 386, 570) + '"></div>';
+  // 標題列
+  h += '<div class="ab hd1" style="' + prP_(22, 33, 166, 52) + fs(0.088) + '">Wistron</div>';
+  h += '<div class="ab hd2" style="' + prP_(188, 33, 200, 52) + fs(0.05) + '">盤點(初盤)計算用紙</div>';
+  // 三個欄位
+  const field = function(label, y, lineY, val, lab, thick) {
+    return '<div class="ab lb" style="' + prP_(27, y - 19, 70, 38) + fs(lab) + '">' + label + '</div>' +
+           '<div class="ab fv' + (thick ? ' th' : '') + '" style="' + prP_(93, lineY - 34, 282, 34) + fs(prFit_(val, 0.052)) + '">' + prEsc_(val) + '</div>';
+  };
+  h += field('料 號：', 101, 118, o.part, 0.066, false);
+  h += field('架 位：', 148, 163, o.shelf, 0.066, false);
+  h += field('總數量：', 190, 207, o.total, 0.056, true);
+  // 計算程序
+  h += '<div class="ab frame2" style="' + prP_(22, 218, 366, 330) + '"></div>';
+  h += '<div class="ab lb" style="' + prP_(27, 232, 110, 24) + fs(0.043) + '">計算程序：</div>';
+  if (o.pageCount > 1) h += '<div class="ab pg" style="' + prP_(150, 232, 90, 24) + fs(0.03) + '">' + o.pageNo + ' / ' + o.pageCount + '</div>';
+  if (o.type === 'pallet') {
+    h += '<div class="ab rm" style="' + prP_(238, 240, 142, 20) + fs(0.03) + '">' + prEsc_(o.remark || '') + '</div>';
+    const y0 = 262, step = 23.6;
+    for (let i = 0; i < PR_ROWS_PER_PAGE; i++) {
+      const r = o.rows[i];
+      h += '<div class="ab rw' + (i % 2 === 1 ? ' hv' : '') + (i === PR_ROWS_PER_PAGE - 1 ? ' lst' : '') + '" style="' + prP_(93, y0 + i * step, 272, step) + '">';
+      if (r) {
+        h += '<span class="c c1" style="' + fs(0.034) + '">' + prEsc_(r[0]) + '</span>' +
+             '<span class="c c2" style="' + fs(prFit_(r[1], 0.034)) + '">' + prEsc_(r[1]) + '</span>' +
+             '<span class="c c3" style="' + fs(0.034) + '">' + prEsc_(prFmt_(r[2])) + '</span>';
+      }
+      h += '</div>';
+    }
+  } else {
+    const q = prFmt_(o.qty);
+    h += '<div class="ab fm" style="' + prP_(30, 290, 330, 40) + fs(0.052) + '">' + prEsc_(q) + ' PCS x 1 BOX = ' + prEsc_(q) + ' PCS</div>';
+    if (o.cartonNo) h += '<div class="ab fm2" style="' + prP_(30, 340, 330, 30) + fs(0.04) + '">箱號：' + prEsc_(o.cartonNo) + (o.pallet ? '　棧板：' + prEsc_(o.pallet) : '') + '</div>';
+  }
+  // 盤點人／日期
+  const d = o.date;
+  const ul = function(txt, cls) { return '<span class="ul ' + cls + '">' + prEsc_(txt) + '</span>'; };
+  h += '<div class="ab ft" style="' + prP_(30, 520, 350, 30) + fs(0.032) + '">盤點人:' + ul(o.name || '', 'u1') + '　日期:' +
+       ul(d ? d.y : '', 'u2') + '年' + ul(d ? d.m : '', 'u3') + '月' + ul(d ? d.d : '', 'u3') + '日</div>';
+  return h + '</div>';
+}
+
+// 棧板單：每個棧板一張 A4（行數超過一頁就接續下一頁）。pallets = [[棧板號, [[wh,part,qty]...], total]]
+function prPalletPages_(pallets, opt) {
+  let pages = '', n = 0;
+  pallets.forEach(function(p) {
+    const rows = p[1], pc = Math.max(1, Math.ceil(rows.length / PR_ROWS_PER_PAGE));
+    const whs = []; rows.forEach(function(r) { if (whs.indexOf(r[0]) < 0) whs.push(r[0]); });
+    for (let k = 0; k < pc; k++) {
+      pages += '<div class="page">' + prSlipHtml_({ type: 'pallet', part: p[0], shelf: whs.join('/'), total: prFmt_(p[2]),
+        rows: rows.slice(k * PR_ROWS_PER_PAGE, (k + 1) * PR_ROWS_PER_PAGE), remark: opt.remark, pageNo: k + 1, pageCount: pc, name: opt.name, date: opt.date }) + '</div>';
+      n++;
+    }
+  });
+  return { html: pages, count: n };
+}
+// 箱單：一張 A4 四小張，一小張一箱。cartons = [[箱號, 倉別, 料號, 棧板號, 數量]]
+function prCartonPages_(cartons, opt) {
+  let pages = '', n = 0;
+  for (let i = 0; i < cartons.length; i += 4) {
+    pages += '<div class="page four">';
+    for (let k = 0; k < 4; k++) {
+      const c = cartons[i + k];
+      pages += '<div class="cell">' + (c ? prSlipHtml_({ type: 'carton', small: true, part: c[2], shelf: c[1], total: prFmt_(c[4]), qty: c[4], cartonNo: c[0], pallet: opt.showPallet ? c[3] : '', name: opt.name, date: opt.date, pageNo: 1, pageCount: 1 }) : '') + '</div>';
+    }
+    pages += '</div>'; n++;
+  }
+  return { html: pages, count: n };
+}
+const PR_CSS = '@page{size:A4 portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC","Noto Sans TC",sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+  '.page{width:210mm;height:297mm;position:relative;overflow:hidden;background:#fff;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto;break-after:auto}' +
+  '.page.four{display:grid;grid-template-columns:105mm 105mm;grid-template-rows:148.5mm 148.5mm}.cell{width:105mm;height:148.5mm;position:relative;overflow:hidden}' +
+  '.page.four:after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;background:linear-gradient(#bbb,#bbb) center/0.3px 100% no-repeat,linear-gradient(#bbb,#bbb) center/100% 0.3px no-repeat}' +
+  '.slip{--sw:210mm;position:relative;width:var(--sw);height:calc(var(--sw)*1.41421);overflow:hidden}.slip.sm{--sw:105mm}' +
+  '.ab{position:absolute}.frame{border:calc(var(--sw)*0.0045) solid #000}.frame2{border:calc(var(--sw)*0.004) solid #000}' +
+  '.hd1{background:#fff;border:calc(var(--sw)*0.004) solid #000;display:flex;align-items:center;justify-content:center;font-family:"Arial Black","Arial Black Gadget",Impact,Arial,sans-serif;font-weight:900;letter-spacing:-0.01em;white-space:nowrap}' +
+  '.hd2{background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;white-space:nowrap;font-family:"PMingLiU","MingLiU","Noto Serif CJK TC","Songti TC",serif}' +
+  '.lb{display:flex;align-items:center;font-weight:700;white-space:nowrap;font-family:"PMingLiU","MingLiU","Noto Serif CJK TC","Songti TC",serif}' +
+  '.fv{display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(var(--sw)*0.004);border-bottom:calc(var(--sw)*0.004) solid #000;font-weight:600;white-space:nowrap;overflow:hidden}.fv.th{border-bottom-width:calc(var(--sw)*0.0075)}' +
+  '.pg{display:flex;align-items:center;color:#555}.rm{display:flex;align-items:flex-end;justify-content:flex-end;color:#222;white-space:nowrap;overflow:hidden}' +
+  '.rw{border-top:calc(var(--sw)*0.003) solid #000}.rw.hv{border-top-width:calc(var(--sw)*0.0055)}.rw:nth-child(n){}' +
+  '.rw.lst{border-bottom:calc(var(--sw)*0.003) solid #000}.rw .c{position:absolute;top:0;height:100%;display:flex;align-items:center;justify-content:center;white-space:nowrap;transform:translateX(-50%)}.c1{left:15.4%}.c2{left:58.8%}.c3{left:90.8%}' +
+  '.fm{display:flex;align-items:center;justify-content:center;font-weight:700;white-space:nowrap}.fm2{display:flex;align-items:center;justify-content:center;color:#333;white-space:nowrap}' +
+  '.ft{display:flex;align-items:center;justify-content:center;font-weight:700;white-space:nowrap;font-family:"PMingLiU","MingLiU","Noto Serif CJK TC","Songti TC",serif}' +
+  '.ul{display:inline-block;text-align:center;border-bottom:calc(var(--sw)*0.003) solid #000;min-width:2.4em;line-height:1.15;padding:0 0.15em;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif;font-weight:600}.u1{min-width:6em}.u2{min-width:3.2em}.u3{min-width:2em}';
+function prDocHtml_(pagesHtml, count, title) {
+  const css = '.toolbar{position:fixed;top:0;left:0;right:0;z-index:10;background:#263238;color:#fff;padding:8px 12px;display:flex;gap:12px;align-items:center;font:14px sans-serif}.toolbar button{background:#2E7D32;color:#fff;border:0;border-radius:6px;padding:8px 18px;font-size:15px;cursor:pointer}' +
+    '@media screen{body{background:#777}#pages{padding-top:52px;transform-origin:top left}.page,.cell{box-shadow:0 0 8px rgba(0,0,0,.5);margin:0 auto 14px}.page.four .cell{box-shadow:none;margin:0}}@media print{.toolbar{display:none}#pages{padding:0!important;transform:none!important;width:auto!important}body{height:auto!important}}';
+  const js = 'function fit(){var p=document.getElementById("pages");var s=Math.min(1,window.innerWidth/830);p.style.transform="scale("+s+")";p.style.width=(830)+"px";document.body.style.height=(p.scrollHeight*s)+"px"}window.addEventListener("resize",fit);window.addEventListener("load",fit);window.addEventListener("beforeprint",function(){document.getElementById("pages").style.transform="none";document.body.style.height="auto"});window.addEventListener("afterprint",fit);';
+  return '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + prEsc_(title) + '</title><style>' + PR_CSS + css + '</style></head><body>' +
+    '<div class="toolbar"><button onclick="window.print()">🖨️ 列印</button><span>' + prEsc_(title) + '</span></div><div id="pages">' + pagesHtml + '</div><script>' + js + '<\/script></body></html>';
+}
+
+/* ---------- 列印盤點單：選擇要印的項目 ---------- */
+var prState = { tab: 'pallet', pallets: [], cartons: [], names: null };
+function prCmp_(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); }
+function goToPrint() {
+  let u = '';
+  try { u = localStorage.getItem('k01_leave_user') || ''; } catch (e) {}
+  if (!document.getElementById('pr-user').value) document.getElementById('pr-user').value = u;
+  document.getElementById('pr-pass').value = '';
+  prTodayBtn();
+  showPage('page-print');
+  prTab('pallet');
+}
+function prTodayBtn() {
+  const d = new Date(), p2 = function(n) { return String(n).padStart(2, '0'); };
+  document.getElementById('pr-date').value = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+}
+function prTab(which) {
+  prState.tab = which;
+  document.getElementById('pr-tab-pallet').className = which === 'pallet' ? 'ap-mode-on' : 'ap-mode-off';
+  document.getElementById('pr-tab-carton').className = which === 'carton' ? 'ap-mode-on' : 'ap-mode-off';
+  document.getElementById('pr-f-carton-wrap').style.display = which === 'carton' ? 'flex' : 'none';
+  document.getElementById('pr-opt-sn-wrap').style.display = which === 'pallet' ? 'block' : 'none';
+  document.getElementById('pr-remark-wrap').style.display = which === 'pallet' ? 'flex' : 'none';
+  document.getElementById('pr-opt-pallet-wrap').style.display = which === 'carton' ? 'block' : 'none';
+  document.getElementById('pr-tab-note').innerText = tr(which === 'pallet' ? 'pr_note_pallet' : 'pr_note_carton');
+  prSearch();
+}
+function prFilters_() {
+  const v = function(id) { return document.getElementById(id).value.trim(); };
+  return { pallet: v('pr-f-pallet'), warehouse: v('pr-f-wh'), partNo: v('pr-f-part'), carton: v('pr-f-carton'), includeSn: document.getElementById('pr-opt-sn').checked };
+}
+function prClearFilters() { ['pr-f-pallet', 'pr-f-wh', 'pr-f-part', 'pr-f-carton'].forEach(function(id) { document.getElementById(id).value = ''; }); prSearch(); }
+function prSearch() {
+  const box = document.getElementById('pr-list');
+  box.innerHTML = ''; box.appendChild(apEl_('div', 'lv-card', tr('snl_loading')));
+  document.getElementById('pr-count').innerText = '';
+  const tab = prState.tab;
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (tab !== prState.tab) return;
+      if (!res.success) { box.innerHTML = ''; box.appendChild(apEl_('div', 'lv-card', res.msg || '')); return; }
+      if (tab === 'pallet') prState.pallets = res.pallets.slice().sort(function(a, b) { return prCmp_(a[0], b[0]); });
+      else prState.cartons = res.rows.slice().sort(function(a, b) { return prCmp_(a[0], b[0]) || prCmp_(a[1], b[1]) || prCmp_(a[2], b[2]); });
+      prState.total = res.total;
+      prRenderList_();
+    })
+    .withFailureHandler(function(err) { box.innerHTML = ''; box.appendChild(apEl_('div', 'lv-card', err.message)); })
+    [tab === 'pallet' ? 'getPrintPallets' : 'getPrintCartons'](prFilters_());
+}
+function prRenderList_() {
+  const box = document.getElementById('pr-list');
+  box.innerHTML = '';
+  const items = prState.tab === 'pallet' ? prState.pallets : prState.cartons;
+  if (!items.length) { box.appendChild(apEl_('div', 'lv-card', tr(prState.tab === 'pallet' ? 'pr_none_pallet' : 'pr_none_carton'))); prUpdateCount_(); return; }
+  items.forEach(function(it, idx) {
+    const row = document.createElement('label'); row.className = 'lv-card'; row.style.cssText = 'display:flex; gap:8px; align-items:center; cursor:pointer; margin:4px 0;';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'pr-cb'; cb.dataset.idx = idx; cb.onchange = prUpdateCount_;
+    const txt = document.createElement('span'); txt.style.cssText = 'flex:1; font-size:13px; word-break:break-all;';
+    if (prState.tab === 'pallet') {
+      const whs = []; it[1].forEach(function(r) { if (whs.indexOf(r[0]) < 0) whs.push(r[0]); });
+      txt.innerText = tr('pr_item_pallet', { p: it[0], wh: whs.join('/') || '—', n: it[1].length, q: prFmt_(it[2]) });
+    } else {
+      txt.innerText = tr('pr_item_carton', { c: it[0], wh: it[1] || '—', part: it[2] || '—', p: it[3] || '—', q: prFmt_(it[4]) });
+    }
+    row.appendChild(cb); row.appendChild(txt); box.appendChild(row);
+  });
+  document.getElementById('pr-all').checked = false;
+  prUpdateCount_();
+}
+function prSelectAll(on) { document.querySelectorAll('#pr-list .pr-cb').forEach(function(c) { c.checked = on; }); prUpdateCount_(); }
+function prSelected_() {
+  const items = prState.tab === 'pallet' ? prState.pallets : prState.cartons;
+  return Array.prototype.map.call(document.querySelectorAll('#pr-list .pr-cb:checked'), function(c) { return items[Number(c.dataset.idx)]; });
+}
+function prPageCount_(sel) {
+  if (prState.tab === 'pallet') return sel.reduce(function(s, p) { return s + Math.max(1, Math.ceil(p[1].length / PR_ROWS_PER_PAGE)); }, 0);
+  return Math.ceil(sel.length / 4);
+}
+function prUpdateCount_() {
+  const items = prState.tab === 'pallet' ? prState.pallets : prState.cartons;
+  const sel = prSelected_();
+  let s = tr('pr_count', { sel: sel.length, all: items.length, pages: prPageCount_(sel) });
+  if (prState.total > items.length) s += '　' + tr('pr_cut', { total: prState.total, shown: items.length });
+  document.getElementById('pr-count').innerText = s;
+}
+
+/* ---------- 盤點人姓名：輸入帳號密碼自動帶入（姓名由執行者在「使用者與權限」設定） ---------- */
+function prNameText_() {
+  const n = prState.names; if (!n) return '';
+  const mode = document.getElementById('pr-name-mode').value;
+  if (mode === 'zh') return n.nameZh || n.nameEn || '';
+  if (mode === 'en') return n.nameEn || n.nameZh || '';
+  return [n.nameZh, n.nameEn].filter(Boolean).join(' ');
+}
+function prLoadName() {
+  const u = document.getElementById('pr-user').value.trim(), p = document.getElementById('pr-pass').value.trim();
+  const st = document.getElementById('pr-name-status');
+  if (!u || !p) { st.innerText = ''; return; }
+  st.style.color = '#555'; st.innerText = tr('snl_loading');
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res.success) { prState.names = null; st.style.color = '#c62828'; st.innerText = res.msg || ''; return; }
+      try { localStorage.setItem('k01_leave_user', u); } catch (e) {}
+      prState.names = res;
+      const nm = prNameText_();
+      if (nm) { document.getElementById('pr-name').value = nm; st.style.color = '#2E7D32'; st.innerText = tr('pr_name_ok', { u: res.username }); }
+      else { st.style.color = '#E65100'; st.innerText = tr('pr_name_none', { u: res.username }); }
+    })
+    .withFailureHandler(function(err) { st.style.color = '#c62828'; st.innerText = err.message; })
+    .getPrintName(u, p);
+}
+function prNameModeChange() { const nm = prNameText_(); if (nm) document.getElementById('pr-name').value = nm; }
+
+/* ---------- 預覽／列印 ---------- */
+function prPrint() {
+  const sel = prSelected_();
+  if (!sel.length) { alert(tr('pr_need_select')); return; }
+  const dv = document.getElementById('pr-date').value;
+  const date = dv ? { y: dv.slice(0, 4), m: String(Number(dv.slice(5, 7))), d: String(Number(dv.slice(8, 10))) } : null;
+  const opt = { name: document.getElementById('pr-name').value.trim(), date: date, remark: document.getElementById('pr-remark').value.trim(),
+                showPallet: document.getElementById('pr-opt-pallet').checked };
+  const built = prState.tab === 'pallet' ? prPalletPages_(sel, opt) : prCartonPages_(sel, opt);
+  const html = prDocHtml_(built.html, built.count, tr(prState.tab === 'pallet' ? 'pr_doc_pallet' : 'pr_doc_carton', { n: built.count }));
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  const w = window.open(url, '_blank');
+  if (!w) alert(tr('pr_popup'));
 }
 
 /* ============================================================
