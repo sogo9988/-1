@@ -3108,7 +3108,7 @@ const I18N = {
     btn_skip_home: "不查看，直接回首頁",
     exception_list_title: "未在庫房中找到的異常序號：",
     batch_title: "批量上傳 (Excel 序號)",
-    batch_hint: "請上傳檔名為 <b>K01USN</b> 的 Excel 檔案。第 1 列是標題，A〜F 欄依序為：<b>倉別、料號、SN、數量、棧板號、箱號</b>；資料從第 2 列開始，最多 10,000 筆。<b>SN 為必填</b>，其他欄位可以空白，數量空白預設為 1。倉別或料號空白時，如果這個序號已經在「全庫存比對資料庫」裡，會自動帶入正確的倉別、料號。<b>序號重複時以最新（這次上傳）的為主，舊的會被刪除。</b>",
+    batch_hint: "請上傳檔名為 <b>K01USN</b> 的 Excel 檔案。第 1 列是標題，A〜F 欄依序為：<b>倉別、料號、SN、數量、棧板號、箱號</b>（標題用英文也可以：Warehouse、Part No.、SN、Qty、Pallet No.、Carton No.）；資料從第 2 列開始，最多 10,000 筆。<b>SN 為必填</b>，其他欄位可以空白，數量空白預設為 1。倉別或料號空白時，如果這個序號已經在「全庫存比對資料庫」裡，會自動帶入正確的倉別、料號。<b>序號重複時以最新（這次上傳）的為主，舊的會被刪除。</b>",
     label_op_type: "操作類型：",
     radio_in: "入庫",
     radio_out: "出庫(發料)",
@@ -3243,8 +3243,8 @@ const I18N = {
     batch_confirm_summary_out_html: '<p><strong>操作類型：</strong>{mode}</p><p><strong>檔案內共讀取到序號：</strong><span style="color:blue; font-size:20px;">{count}</span> 筆</p><p style="color:#d32f2f;">系統將依序號比對庫存總表並直接移除，不限棧板／庫別／料號；請確認以上總數無誤，確認送出後才會實際移除庫存資料。</p>',
     batch_confirm_summary_sn_html: "<p><strong>操作類型：</strong>{mode}</p><p><strong>檔案內共讀取到序號：</strong><span style=\"color:blue; font-size:20px;\">{count}</span> 筆，數量合計 <b>{qty}</b></p><p><strong>棧板：</strong>{pallets} 個（棧板號空白 {bl} 筆）</p><p><strong>空白欄位：</strong>倉別 {bw} 筆、料號 {bp} 筆（序號已在全庫存比對資料庫的，會自動帶入正確的倉別、料號）</p><p><strong>檔案內重複的序號：</strong>{dup} 筆（以最後一列為準）</p><p>已經在庫存裡的相同序號，會用這次的資料取代，舊的會被刪除。</p><p style=\"color:#d32f2f;\">請確認以上資料無誤，確認送出後才會實際寫入序號列表。</p>",
     success_batch_in_sn: "【操作者: {user}】\n批量上傳完成！成功入庫 {count} 筆序號（數量 {qty}）。",
-    batch_sn_err_oldformat: "【錯誤】這是舊版格式（A1 是 USN）。批量上傳序號的格式已經更新：第 1 列標題請依序填 倉別、料號、SN、數量、棧板號、箱號（A〜F 欄），SN 在 C 欄，已立即停止動作！",
-    batch_sn_err_header: "【錯誤】第 1 列標題不正確！A〜F 欄請依序為：倉別、料號、SN、數量、棧板號、箱號，已立即停止動作！",
+    batch_sn_err_oldformat: "【錯誤】這是舊版格式（A1 是 USN）。批量上傳序號的格式已經更新：第 1 列標題請依序填 倉別、料號、SN、數量、棧板號、箱號（A〜F 欄；英文標題也可以：Warehouse、Part No.、SN、Qty、Pallet No.、Carton No.），SN 在 C 欄，已立即停止動作！",
+    batch_sn_err_header: "【錯誤】第 1 列標題不正確！A〜F 欄請依序為：倉別、料號、SN、數量、棧板號、箱號（英文標題也可以：Warehouse、Part No.、SN、Qty、Pallet No.、Carton No.），已立即停止動作！",
     batch_sn_err_nosn: "【錯誤】第 {row} 列沒有 SN（SN 為必填）！",
     batch_sn_err_qty: "【錯誤】第 {row} 列的數量「{v}」不正確（請填正整數，或留空＝1）！",
     batch_sn_err_more: "…還有 {n} 個錯誤",
@@ -3917,7 +3917,7 @@ const I18N = {
     btn_skip_home: "Skip & Go Home",
     exception_list_title: "SNs Not Found in Inventory:",
     batch_title: "Batch Upload (Excel SN)",
-    batch_hint: "Please upload an Excel file named <b>K01USN</b>. Row 1 is the header; columns A–F are, in order: <b>Warehouse, Part No., SN, Qty, Pallet No., Carton No.</b>; data starts at row 2, up to 10,000 rows. <b>SN is required</b>; the other columns may be blank, and a blank quantity defaults to 1. If Warehouse or Part No. is blank and the SN is already in the \"full inventory reference database\", the correct values are filled in automatically. <b>When an SN is repeated, the newest (this upload) wins and the old record is deleted.</b>",
+    batch_hint: "Please upload an Excel file named <b>K01USN</b>. Row 1 is the header; columns A–F are, in order: <b>Warehouse, Part No., SN, Qty, Pallet No., Carton No.</b> (the Chinese headers 倉別、料號、SN、數量、棧板號、箱號 also work); data starts at row 2, up to 10,000 rows. <b>SN is required</b>; the other columns may be blank, and a blank quantity defaults to 1. If Warehouse or Part No. is blank and the SN is already in the \"full inventory reference database\", the correct values are filled in automatically. <b>When an SN is repeated, the newest (this upload) wins and the old record is deleted.</b>",
     label_op_type: "Operation Type:",
     radio_in: "Inbound",
     radio_out: "Outbound",
@@ -4052,8 +4052,8 @@ const I18N = {
     batch_confirm_summary_out_html: '<p><strong>Operation Type:</strong>{mode}</p><p><strong>Total SN(s) read from file:</strong><span style="color:blue; font-size:20px;">{count}</span></p><p style="color:#d32f2f;">The system will match these SNs against the inventory sheet and remove them directly, regardless of pallet/warehouse/part. Please confirm the total is correct \u2014 submitting will actually remove inventory data.</p>',
     batch_confirm_summary_sn_html: "<p><strong>Operation Type:</strong>{mode}</p><p><strong>SN(s) read from file:</strong><span style=\"color:blue; font-size:20px;\">{count}</span>, total quantity <b>{qty}</b></p><p><strong>Pallets:</strong>{pallets} (blank pallet no.: {bl} rows)</p><p><strong>Blank cells:</strong>warehouse {bw} rows, part no. {bp} rows (SNs already in the full inventory reference database get the correct warehouse / part filled in automatically)</p><p><strong>Repeated SNs in the file:</strong>{dup} (the last row is used)</p><p>SNs already in stock are replaced by this upload and the old records are deleted.</p><p style=\"color:#d32f2f;\">Please confirm the data is correct \u2014 submitting will actually write to the serial list.</p>",
     success_batch_in_sn: "[Operator: {user}]\nBatch upload complete! {count} SN(s) added inbound (quantity {qty}).",
-    batch_sn_err_oldformat: "[Error] This is the old format (A1 is USN). The batch SN format has changed: row 1 must be the header Warehouse, Part No., SN, Qty, Pallet No., Carton No. (columns A–F), with the SN in column C. Stopped.",
-    batch_sn_err_header: "[Error] Row 1 header is wrong! Columns A–F must be, in order: Warehouse, Part No., SN, Qty, Pallet No., Carton No. Stopped.",
+    batch_sn_err_oldformat: "[Error] This is the old format (A1 is USN). The batch SN format has changed: row 1 must be the header Warehouse, Part No., SN, Qty, Pallet No., Carton No. (columns A–F; the Chinese headers 倉別、料號、SN、數量、棧板號、箱號 also work), with the SN in column C. Stopped.",
+    batch_sn_err_header: "[Error] Row 1 header is wrong! Columns A–F must be, in order: Warehouse, Part No., SN, Qty, Pallet No., Carton No. (Chinese headers 倉別、料號、SN、數量、棧板號、箱號 also work). Stopped.",
     batch_sn_err_nosn: "[Error] Row {row} has no SN (SN is required)!",
     batch_sn_err_qty: "[Error] The quantity \"{v}\" in row {row} is invalid (enter a positive integer, or leave blank = 1)!",
     batch_sn_err_more: "... and {n} more errors",
@@ -6171,6 +6171,29 @@ function readFileAsArrayBuffer(file) {
   });
 }
 
+/* ============================================================
+ * 批量上傳的標題列：中文或英文都可以（不分大小寫；空白、句點、底線、橫線、斜線、括號都忽略；中英文並列也可以，例如「倉別 Warehouse」）
+ * ============================================================ */
+const BATCH_HDR = {
+  wh:     ['倉別', '庫別', '倉庫', 'WAREHOUSE', 'WH', 'WAREHOUSENO', 'WAREHOUSECODE'],
+  part:   ['料號', '料号', 'PARTNO', 'PARTNUMBER', 'PARTNUM', 'PART', 'PN', 'ITEMNO', 'ITEMNUMBER', 'MATERIALNO', 'MATERIAL'],
+  sn:     ['SN', 'SERIAL', 'SERIALNO', 'SERIALNUMBER', 'SERIALNUM'],
+  qty:    ['數量', '数量', 'QTY', 'QUANTITY'],
+  pallet: ['棧板號', '棧板', '栈板号', 'PALLET', 'PALLETNO', 'PALLETNUMBER', 'PLT', 'PLTNO'],
+  carton: ['箱號', '箱号', 'CARTON', 'CARTONNO', 'CARTONNUMBER', 'BOX', 'BOXNO', 'CTN', 'CTNNO']
+};
+function batchHdrNorm_(c) { return String(c === undefined || c === null ? '' : c).toUpperCase().replace(/[\s._\-\/\\()（）:：]/g, ''); }
+function batchHdrCellOk_(cell, aliases) {
+  const h = batchHdrNorm_(cell);
+  if (!h) return false;
+  return aliases.some(function(al) { return h === al || ((/[\u4e00-\u9fff]/.test(al) || al.length >= 3) && h.indexOf(al) >= 0); });
+}
+// header：第一列；cols：依序要檢查的欄位（例如 ['wh','part','sn','qty','pallet','carton']）
+function batchHeaderOk_(header, cols) {
+  header = header || [];
+  return cols.every(function(k, i) { return batchHdrCellOk_(header[i], BATCH_HDR[k]); });
+}
+
 async function parseBatchFile() {
   const modeInput = document.querySelector('input[name="batch-mode"]:checked');
   const mode = modeInput ? modeInput.value : 'in';
@@ -6210,11 +6233,8 @@ async function parseBatchFile() {
       }
 
       // 2. 檢查標題列 A1~D1 是否為 倉別/料號/數量/棧板號
-      const header = rows[0] || [];
-      const want = ['倉別', '料號', '數量', '棧板號'];
-      const got = [0, 1, 2, 3].map(i => String(header[i] || '').trim());
-      if (got.join(',') !== want.join(',')) {
-        throw new Error('【錯誤】Excel 檔第一列必須依序為 A:倉別 B:料號 C:數量 D:棧板號，已立即停止動作！');
+      if (!batchHeaderOk_(rows[0], ['wh', 'part', 'qty', 'pallet'])) {
+        throw new Error('【錯誤】Excel 檔第一列必須依序為 A:倉別(Warehouse) B:料號(Part No.) C:數量(Qty) D:棧板號(Pallet No.)（中文或英文標題都可以），已立即停止動作！');
       }
 
       // 3. 讀取第 2 列到第 501 列 (最多500筆)，剔除空白列，並檢查每一列的四個欄位是否完整、數量是否為正整數
@@ -6265,10 +6285,8 @@ async function parseBatchFile() {
     }
 
     // 2. 檢查標題列：A 倉別、B 料號、C SN、D 數量、E 棧板號、F 箱號
-    const hdrRaw = (rows[0] || []).slice(0, 6).map(function(c) { return String(c === undefined || c === null ? '' : c).trim().toUpperCase(); });
-    if (hdrRaw[0] === 'USN') throw new Error(tr('batch_sn_err_oldformat'));
-    const hdrAlias = [['倉別', '庫別', 'WAREHOUSE'], ['料號', 'PART NO', 'PARTNO'], ['SN'], ['數量', 'QTY'], ['棧板號', '棧板', 'PALLET'], ['箱號', 'CARTON', 'BOX']];
-    if (!hdrAlias.every(function(al, idx) { return al.indexOf(hdrRaw[idx]) >= 0; })) throw new Error(tr('batch_sn_err_header'));
+    if (batchHdrNorm_((rows[0] || [])[0]) === 'USN') throw new Error(tr('batch_sn_err_oldformat'));
+    if (!batchHeaderOk_(rows[0], ['wh', 'part', 'sn', 'qty', 'pallet', 'carton'])) throw new Error(tr('batch_sn_err_header'));
 
     // 3. 讀取資料列（最多 10,000 筆）：SN 必填；其他欄位可空白；數量空白＝1
     const MAX_SN_ROWS = 10000;
