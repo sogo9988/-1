@@ -1462,9 +1462,11 @@ function bgSlotCount_() {
     <div id="snl-summary" class="snl-summary"></div>
     <div style="display:flex; gap:6px; flex-wrap:wrap; margin:6px 0;">
       <button id="snl-tab-list" class="ap-mode-on" style="padding:5px 12px; font-size:13px;" onclick="snlTab('list')" data-i18n="snl_tab_list">序號列表</button>
+      <button id="snl-tab-count" class="ap-mode-off" style="padding:5px 12px; font-size:13px;" onclick="snlTab('count')" data-i18n="snl_tab_count">序號盤點表（倉別＋料號累計）</button>
       <button id="snl-tab-total" class="ap-mode-off" style="padding:5px 12px; font-size:13px;" onclick="snlTab('total')" data-i18n="snl_tab_total">序號總計（每個棧板各料號數量）</button>
     </div>
     <div id="snl-list" class="scroll-result-box" style="max-height:60vh; overflow:auto;"></div>
+    <div id="snl-count" class="scroll-result-box" style="max-height:60vh; overflow:auto; display:none;"></div>
     <div id="snl-total" class="scroll-result-box" style="max-height:60vh; overflow:auto; display:none;"></div>
   </div>
   <div style="text-align:center; margin-top:10px;">
@@ -2731,6 +2733,12 @@ const I18N = {
     snl_clear: "清除條件",
     snl_tab_list: "序號列表",
     snl_tab_total: "序號總計（每個棧板各料號數量）",
+    snl_tab_count: "序號盤點表（倉別＋料號累計）",
+    snl_count_note: "把所有棧板加總：同一個倉別、同一個料號累計成一列（SN 筆數、數量、分布在幾個棧板）。也會同步到 Google Sheets 的「Supabase_序號盤點表」分頁。",
+    snl_t_pallets: "棧板數",
+    snl_sub_wh: "【倉別 {w} 小計】",
+    snl_sheet_count: "序號盤點表",
+    snl_cut_view: "（序號列表只顯示前 {shown} 筆；「序號盤點表」與「序號總計」是全部 {total} 筆的數字，匯出 Excel 會包含全部）",
     snl_loading: "查詢中...",
     snl_summary: "共 {pallets} 個棧板、{total} 筆序號，數量合計 {qty}",
     snl_cut: "（符合條件共 {total} 筆，這次只讀到前 {shown} 筆）",
@@ -3543,6 +3551,12 @@ const I18N = {
     snl_clear: "Clear",
     snl_tab_list: "Serial list",
     snl_tab_total: "Serial totals (per pallet & part)",
+    snl_tab_count: "SN count sheet (warehouse + part no.)",
+    snl_count_note: "All pallets added together: one row per warehouse and part no. (SN count, quantity, number of pallets). Also synced to the \"Supabase_序號盤點表\" sheet in Google Sheets.",
+    snl_t_pallets: "Pallets",
+    snl_sub_wh: "[Warehouse {w} subtotal]",
+    snl_sheet_count: "SN Count Sheet",
+    snl_cut_view: "(the serial list shows only the first {shown}; the \"SN count sheet\" and \"SN totals\" cover all {total}, and the Excel export includes everything)",
     snl_loading: "Searching...",
     snl_summary: "{pallets} pallets, {total} serial numbers, total quantity {qty}",
     snl_cut: "(the filter matches {total}; only the first {shown} were read)",
@@ -7104,6 +7118,7 @@ function acCall_(fn, args) {
 var snlState = { data: null, tab: 'list' };
 const SNL_SHOW_MAX = 3000;
 
+function snlR_(n) { return +Number(n).toFixed(6); }
 function snlCmp_(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); }
 function goToSnList() {
   ['snl-pallet', 'snl-warehouse', 'snl-part', 'snl-sn'].forEach(function(id) { document.getElementById(id).value = ''; });
@@ -7128,14 +7143,16 @@ function snlFetch_(limit, ok, fail) {
 function snlTab(which) {
   snlState.tab = which;
   document.getElementById('snl-list').style.display = which === 'list' ? 'block' : 'none';
+  document.getElementById('snl-count').style.display = which === 'count' ? 'block' : 'none';
   document.getElementById('snl-total').style.display = which === 'total' ? 'block' : 'none';
+  document.getElementById('snl-tab-count').className = which === 'count' ? 'ap-mode-on' : 'ap-mode-off';
   document.getElementById('snl-tab-list').className = which === 'list' ? 'ap-mode-on' : 'ap-mode-off';
   document.getElementById('snl-tab-total').className = which === 'total' ? 'ap-mode-on' : 'ap-mode-off';
 }
 function snlSearch() {
   const sum = document.getElementById('snl-summary');
   sum.innerText = tr('snl_loading');
-  snlFetch_(20000, function(res) { snlState.data = res; snlRender_(); }, function(msg) { sum.innerText = msg; });
+  snlFetch_(SNL_SHOW_MAX, function(res) { snlState.data = res; snlRender_(); }, function(msg) { sum.innerText = msg; });
 }
 // 依棧板分組（棧板自然排序；組內依 倉別、料號、SN 排序）
 function snlGroups_(data) {
@@ -7143,7 +7160,16 @@ function snlGroups_(data) {
   data.rows.forEach(function(r) { (map[r[0]] = map[r[0]] || []).push(r); });
   return Object.keys(map).sort(snlCmp_).map(function(p) {
     const rows = map[p].slice().sort(function(a, b) { return snlCmp_(a[1], b[1]) || snlCmp_(a[2], b[2]) || snlCmp_(a[3], b[3]); });
-    return { pallet: p, rows: rows, qty: rows.reduce(function(s, r) { return s + Number(r[4] || 0); }, 0) };
+    return { pallet: p, rows: rows, qty: snlR_(rows.reduce(function(s, r) { return s + Number(r[4] || 0); }, 0)) };
+  });
+}
+// 序號盤點表：同倉別、同料號累計（counts = [倉別, 料號, SN筆數, 數量, 棧板數]），依倉別分組
+function snlCountGroups_(data) {
+  const map = {};
+  (data.counts || []).forEach(function(r) { (map[r[0]] = map[r[0]] || []).push(r); });
+  return Object.keys(map).sort(snlCmp_).map(function(w) {
+    const rows = map[w].slice().sort(function(a, b) { return snlCmp_(a[1], b[1]); });
+    return { wh: w, rows: rows, cnt: rows.reduce(function(s, r) { return s + Number(r[2] || 0); }, 0), qty: snlR_(rows.reduce(function(s, r) { return s + Number(r[3] || 0); }, 0)) };
   });
 }
 function snlSummaryGroups_(data) {
@@ -7151,7 +7177,7 @@ function snlSummaryGroups_(data) {
   data.summary.forEach(function(r) { (map[r[0]] = map[r[0]] || []).push(r); });
   return Object.keys(map).sort(snlCmp_).map(function(p) {
     const rows = map[p].slice().sort(function(a, b) { return snlCmp_(a[1], b[1]) || snlCmp_(a[2], b[2]); });
-    return { pallet: p, rows: rows, cnt: rows.reduce(function(s, r) { return s + Number(r[3] || 0); }, 0), qty: rows.reduce(function(s, r) { return s + Number(r[4] || 0); }, 0) };
+    return { pallet: p, rows: rows, cnt: rows.reduce(function(s, r) { return s + Number(r[3] || 0); }, 0), qty: snlR_(rows.reduce(function(s, r) { return s + Number(r[4] || 0); }, 0)) };
   });
 }
 function snlTable_(heads) {
@@ -7170,7 +7196,7 @@ function snlRow_(tbody, cells, cls) {
 function snlRender_() {
   const d = snlState.data;
   let s = tr('snl_summary', { pallets: d.pallets, total: d.total, qty: d.qty });
-  if (d.total > d.shown) s += '　' + tr('snl_cut', { total: d.total, shown: d.shown });
+  if (d.total > d.shown) s += '　' + tr('snl_cut_view', { total: d.total, shown: d.shown });
   document.getElementById('snl-summary').innerText = s;
 
   // 序號列表：每個棧板一組
@@ -7187,6 +7213,23 @@ function snlRender_() {
   });
   if (shown >= SNL_SHOW_MAX && d.shown > SNL_SHOW_MAX) lb.appendChild(apEl_('div', 'snl-note', tr('snl_more', { n: SNL_SHOW_MAX })));
 
+  // 序號盤點表：所有棧板加總，同倉別、同料號一列（含倉別小計與總計）
+  const cbx = document.getElementById('snl-count'); cbx.innerHTML = '';
+  cbx.appendChild(apEl_('div', 'snl-note', tr('snl_count_note'))).style.textAlign = 'left';
+  if (!(d.counts || []).length) cbx.appendChild(apEl_('div', 'lv-card', tr('snl_none')));
+  else {
+    const ct = snlTable_([tr('snl_h_wh'), tr('snl_h_part'), tr('snl_t_cnt'), tr('snl_h_qty'), tr('snl_t_pallets')]);
+    const cb = ct.querySelector('tbody');
+    let cc = 0, cq = 0;
+    snlCountGroups_(d).forEach(function(g) {
+      g.rows.forEach(function(r) { snlRow_(cb, [r[0], r[1], r[2], snlR_(r[3]), r[4]]); });
+      snlRow_(cb, [tr('snl_sub_wh', { w: g.wh }), '', g.cnt, g.qty, ''], 'snl-sub');
+      cc += g.cnt; cq += g.qty;
+    });
+    snlRow_(cb, [tr('snl_grand'), '', cc, snlR_(cq), d.pallets], 'snl-grand');
+    cbx.appendChild(ct);
+  }
+
   // 序號總計：每個棧板各料號的筆數與數量（含棧板小計與總計）
   const tbx = document.getElementById('snl-total'); tbx.innerHTML = '';
   if (!d.summary.length) { tbx.appendChild(apEl_('div', 'lv-card', tr('snl_none'))); return; }
@@ -7198,7 +7241,7 @@ function snlRender_() {
     snlRow_(tb, ['', '', tr('snl_sub_title', { p: g.pallet }), g.cnt, g.qty], 'snl-sub');
     gc += g.cnt; gq += g.qty;
   });
-  snlRow_(tb, ['', '', tr('snl_grand'), gc, gq], 'snl-grand');
+  snlRow_(tb, ['', '', tr('snl_grand'), gc, snlR_(gq)], 'snl-grand');
   tbx.appendChild(table);
 }
 
@@ -7231,9 +7274,21 @@ function snlExport() {
       a2.push(['', '', tr('snl_sub_title', { p: g.pallet }), g.cnt, g.qty]);
       gc += g.cnt; gq += g.qty;
     });
-    a2.push(['', '', tr('snl_grand'), gc, gq]);
+    a2.push(['', '', tr('snl_grand'), gc, snlR_(gq)]);
     const ws2 = XLSX.utils.aoa_to_sheet(a2);
     ws2['!cols'] = [{ wch: 14 }, { wch: 12 }, { wch: 30 }, { wch: 12 }, { wch: 12 }];
+
+    // 2.5) 序號盤點表：同倉別、同料號累計（倉別小計＋總計）
+    const ac = [[tr('snl_h_wh'), tr('snl_h_part'), tr('snl_t_cnt'), tr('snl_h_qty'), tr('snl_t_pallets')]];
+    let cc = 0, cq = 0;
+    snlCountGroups_(res).forEach(function(g) {
+      g.rows.forEach(function(r) { ac.push([r[0], r[1], Number(r[2]), snlR_(r[3]), Number(r[4])]); });
+      ac.push([tr('snl_sub_wh', { w: g.wh }), '', g.cnt, g.qty, '']);
+      cc += g.cnt; cq += g.qty;
+    });
+    ac.push([tr('snl_grand'), '', cc, snlR_(cq), res.pallets]);
+    const wsc = XLSX.utils.aoa_to_sheet(ac);
+    wsc['!cols'] = [{ wch: 18 }, { wch: 30 }, { wch: 12 }, { wch: 12 }, { wch: 10 }];
 
     // 3) 序號明細：平面表（可用 Excel 篩選、樞紐分析）
     const a3 = [[tr('snl_t_pallet'), tr('snl_h_wh'), tr('snl_h_part'), 'SN', tr('snl_h_qty'), tr('snl_h_carton')]];
@@ -7244,6 +7299,7 @@ function snlExport() {
 
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws1, tr('snl_sheet_list'));
+    XLSX.utils.book_append_sheet(wb, wsc, tr('snl_sheet_count'));
     XLSX.utils.book_append_sheet(wb, ws2, tr('snl_sheet_total'));
     XLSX.utils.book_append_sheet(wb, ws3, tr('snl_sheet_flat'));
     const fname = tr('snl_sheet_list') + '_' + now.getFullYear() + p2(now.getMonth() + 1) + p2(now.getDate()) + '_' + p2(now.getHours()) + p2(now.getMinutes()) + '.xlsx';
