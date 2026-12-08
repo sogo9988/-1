@@ -1578,12 +1578,7 @@ function bgSlotCount_() {
 <div id="page-downloads" class="page" style="margin-top:30px;">
   <h3 style="text-align:center;" data-i18n="dl_title">📥 檔案下載區</h3>
   <div style="max-width:760px; margin:0 auto;">
-    <div class="lv-card">
-      <b data-i18n="dl_html_title">🌐 最新版系統網頁（HTML）</b>
-      <p style="font-size:12px; color:#666; margin:4px 0 8px;" data-i18n="dl_html_desc">把目前網站正在使用的最新版系統網頁存成一個檔案。剛更新後，網站最多可能要等約 10 分鐘才會是最新版。</p>
-      <button class="btn-std" style="background:#1565C0; color:white;" onclick="dlGetLatestHtml()" data-i18n="dl_html_btn">下載最新版 HTML</button>
-      <span id="dl-html-status" style="margin-left:8px; font-size:13px; color:#2E7D32; font-weight:bold;"></span>
-    </div>
+    <p class="snl-note" style="text-align:left;" data-i18n="dl_intro">這裡是給大家下載使用的檔案：工作用的 Excel，以及單機版程式（HTML）。單機版程式下載後存在自己的電腦，用瀏覽器（建議 Chrome 或 Edge）打開就能使用。</p>
     <div class="dv-row" style="margin-top:12px;"><input id="dl-search" oninput="dlRender_()" data-i18n-ph="dl_search_ph" placeholder="搜尋檔名／說明"></div>
     <div id="dl-list"></div>
   </div>
@@ -1596,7 +1591,7 @@ function bgSlotCount_() {
 <div id="page-executor-downloads" class="page" style="text-align:center; margin-top:40px;">
   <h3 data-i18n="dl_admin_title">📥 檔案下載區管理</h3>
   <div style="max-width:720px; margin:0 auto; text-align:left;">
-    <p class="snl-note" style="text-align:left;" data-i18n="dl_admin_note">上傳的檔案會出現在首頁的「檔案下載區」，所有使用者都可以下載。可以上傳 Excel、HTML、PDF、Word、PowerPoint、文字檔、壓縮檔，單一檔案上限約 8 MB。</p>
+    <p class="snl-note" style="text-align:left;" data-i18n="dl_admin_note">上傳的檔案會出現在首頁的「檔案下載區」，所有員工都可以下載：工作用的 Excel（xlsx、xls、xlsm、csv）放在「工作用 Excel」，單機版程式（html）放在「單機程式」，其他檔案（PDF、Word、PowerPoint、文字檔、壓縮檔）放在「其他檔案」。單一檔案上限約 8 MB。程式或表單有新版時，用該項目的「更新版本」直接換檔，大家下載到的就是最新的。</p>
     <div class="lv-card">
       <div class="dv-row"><label data-i18n="dl_choose">選擇檔案</label><input type="file" id="dl-file" accept=".xlsx,.xls,.xlsm,.csv,.html,.htm,.pdf,.docx,.doc,.pptx,.txt,.zip" onchange="dlFileChosen(this)"></div>
       <div class="dv-row"><label data-i18n="dl_f_title">顯示名稱</label><input id="dl-title" maxlength="100"></div>
@@ -2580,19 +2575,22 @@ const I18N = {
     choice_downloads: "📥 檔案下載區",
     exec_menu_downloads: "檔案下載區管理",
     dl_title: "📥 檔案下載區",
-    dl_html_title: "🌐 最新版系統網頁（HTML）",
-    dl_html_desc: "把目前網站正在使用的最新版系統網頁存成一個檔案。剛更新後，網站最多可能要等約 10 分鐘才會是最新版。",
-    dl_html_btn: "下載最新版 HTML",
-    dl_html_saved: "已下載（{kb} KB）",
-    dl_html_fail: "下載失敗。請從網站網址（不是直接開檔案）開啟系統後再試。",
     dl_search_ph: "搜尋檔名／說明",
+    dl_intro: "這裡是給大家下載使用的檔案：工作用的 Excel，以及單機版程式（HTML）。單機版程式下載後存在自己的電腦，用瀏覽器（建議 Chrome 或 Edge）打開就能使用。",
+    dl_group_excel: "📗 工作用 Excel",
+    dl_group_html: "🌐 單機程式（HTML）",
+    dl_group_other: "📄 其他檔案",
+    dl_html_hint: "下載後存在電腦裡，用瀏覽器（建議 Chrome 或 Edge）打開就能使用。",
+    dl_replace: "更新版本",
+    dl_replace_confirm: "要把「{name}」換成新的檔案「{file}」嗎？舊的檔案會被刪除，大家之後下載到的就是新的。",
+    dl_replaced: "已更新版本！",
     dl_none: "目前沒有檔案",
     dl_loading: "讀取中...",
     dl_download: "下載",
     dl_meta: "{name}　·　{size}　·　{at}　·　{by}",
     dl_fail: "操作失敗",
     dl_admin_title: "📥 檔案下載區管理",
-    dl_admin_note: "上傳的檔案會出現在首頁的「檔案下載區」，所有使用者都可以下載。可以上傳 Excel、HTML、PDF、Word、PowerPoint、文字檔、壓縮檔，單一檔案上限約 8 MB。",
+    dl_admin_note: "上傳的檔案會出現在首頁的「檔案下載區」，所有員工都可以下載：工作用的 Excel（xlsx、xls、xlsm、csv）放在「工作用 Excel」，單機版程式（html）放在「單機程式」，其他檔案（PDF、Word、PowerPoint、文字檔、壓縮檔）放在「其他檔案」。單一檔案上限約 8 MB。程式或表單有新版時，用該項目的「更新版本」直接換檔，大家下載到的就是最新的。",
     dl_choose: "選擇檔案",
     dl_f_title: "顯示名稱",
     dl_f_note: "說明",
@@ -3389,19 +3387,22 @@ const I18N = {
     choice_downloads: "📥 File Downloads",
     exec_menu_downloads: "File Downloads Admin",
     dl_title: "📥 File Downloads",
-    dl_html_title: "🌐 Latest system page (HTML)",
-    dl_html_desc: "Saves the latest system page the website is serving right now as a file. Right after an update the site may take up to about 10 minutes to serve the newest version.",
-    dl_html_btn: "Download latest HTML",
-    dl_html_saved: "Downloaded ({kb} KB)",
-    dl_html_fail: "Download failed. Open the system from the website address (not directly from a file) and try again.",
     dl_search_ph: "Search file name / note",
+    dl_intro: "Files for everyone to download: work Excel files and standalone programs (HTML). Save a standalone program on your computer and open it with a browser (Chrome or Edge recommended).",
+    dl_group_excel: "📗 Work Excel files",
+    dl_group_html: "🌐 Standalone programs (HTML)",
+    dl_group_other: "📄 Other files",
+    dl_html_hint: "Save it on your computer and open it with a browser (Chrome or Edge recommended).",
+    dl_replace: "Update version",
+    dl_replace_confirm: "Replace \"{name}\" with the new file \"{file}\"? The old file is deleted and everyone will download the new one from now on.",
+    dl_replaced: "Version updated!",
     dl_none: "No files yet",
     dl_loading: "Loading...",
     dl_download: "Download",
     dl_meta: "{name}  ·  {size}  ·  {at}  ·  {by}",
     dl_fail: "Operation failed",
     dl_admin_title: "📥 File Downloads Admin",
-    dl_admin_note: "Uploaded files appear in the \"File Downloads\" area on the home page for every user to download. You can upload Excel, HTML, PDF, Word, PowerPoint, text and zip files, up to about 8 MB each.",
+    dl_admin_note: "Uploaded files appear in the \"File Downloads\" area on the home page for every employee: work Excel files (xlsx, xls, xlsm, csv) under \"Work Excel files\", standalone programs (html) under \"Standalone programs\", and everything else (PDF, Word, PowerPoint, text, zip) under \"Other files\". Up to about 8 MB per file. When a program or form has a new version, use \"Update version\" on that item to swap the file so everyone downloads the newest one.",
     dl_choose: "Choose file",
     dl_f_title: "Display name",
     dl_f_note: "Note",
@@ -7853,7 +7854,7 @@ function prPrint() {
 
 /* ============================================================
  * 檔案下載區：執行者上傳 Excel 等檔案（放在 Supabase Storage 的 downloads），所有人下載
- *  - 首頁「檔案下載區」：清單＋下載；另有「下載最新版 HTML」（把目前網站正在用的系統網頁存成檔案）
+ *  - 首頁「檔案下載區」：依類型分成「工作用 Excel」「單機程式（HTML）」「其他檔案」，清單＋下載
  *  - 執行者專區「檔案下載區管理」：上傳、修改名稱／說明、刪除
  * ============================================================ */
 var dlState = { files: [] };
@@ -7871,7 +7872,6 @@ function dlSave_(blob, name) {
 
 function goToDownloads() {
   document.getElementById('dl-search').value = '';
-  document.getElementById('dl-html-status').innerText = '';
   showPage('page-downloads');
   dlLoad_();
 }
@@ -7899,22 +7899,32 @@ function dlCard_(f, admin) {
   dl.onclick = function() { dlDownload(f, dl); };
   act.appendChild(dl);
   if (admin) {
+    const up = document.createElement('button'); up.textContent = tr('dl_replace'); up.style.cssText = 'background:#EF6C00; color:#fff; padding:6px 12px; font-size:13px;';
+    up.onclick = function() { dlReplace(f); };
     const ed = document.createElement('button'); ed.textContent = tr('dl_edit'); ed.style.cssText = 'background:#6A1B9A; color:#fff; padding:6px 12px; font-size:13px;';
     ed.onclick = function() { dlEdit(f); };
     const rm = document.createElement('button'); rm.textContent = tr('dl_delete'); rm.style.cssText = 'background:#C62828; color:#fff; padding:6px 12px; font-size:13px;';
     rm.onclick = function() { dlDelete(f); };
-    act.appendChild(ed); act.appendChild(rm);
+    act.appendChild(up); act.appendChild(ed); act.appendChild(rm);
   }
   top.appendChild(act);
   card.appendChild(top);
   return card;
 }
+const DL_GROUPS = [['excel', 'dl_group_excel', ['xlsx', 'xls', 'xlsm', 'csv']], ['html', 'dl_group_html', ['html', 'htm']], ['other', 'dl_group_other', null]];
+function dlGroupOf_(f) { const e = dlExt_(f.fileName); return e === 'xlsx' || e === 'xls' || e === 'xlsm' || e === 'csv' ? 'excel' : (e === 'html' || e === 'htm' ? 'html' : 'other'); }
 function dlRender_() {
   const q = (document.getElementById('dl-search').value || '').trim().toLowerCase();
   const list = document.getElementById('dl-list'); list.innerHTML = '';
   const shown = dlState.files.filter(function(f) { return !q || (f.title + ' ' + f.fileName + ' ' + (f.note || '')).toLowerCase().indexOf(q) >= 0; });
   if (!shown.length) list.appendChild(apEl_('div', 'lv-card', tr('dl_none')));
-  shown.forEach(function(f) { list.appendChild(dlCard_(f, false)); });
+  DL_GROUPS.forEach(function(g) {
+    const items = shown.filter(function(f) { return dlGroupOf_(f) === g[0]; });
+    if (!items.length) return;
+    list.appendChild(apEl_('div', 'snl-pallet', tr(g[1]) + '（' + items.length + '）'));
+    if (g[0] === 'html') list.appendChild(apEl_('div', 'snl-note', tr('dl_html_hint'))).style.textAlign = 'left';
+    items.forEach(function(f) { list.appendChild(dlCard_(f, false)); });
+  });
   const al = document.getElementById('dl-admin-list'); al.innerHTML = '';
   if (!dlState.files.length) al.appendChild(apEl_('div', 'lv-card', tr('dl_none')));
   dlState.files.forEach(function(f) { al.appendChild(dlCard_(f, true)); });
@@ -7930,22 +7940,6 @@ async function dlDownload(f, btn) {
   }
   btn.disabled = false; btn.textContent = label;
 }
-// 下載最新版系統網頁：重新向網站讀一次目前的網頁原始檔，存成 .html
-async function dlGetLatestHtml() {
-  const st = document.getElementById('dl-html-status'); st.style.color = '#555'; st.innerText = tr('dl_loading');
-  try {
-    if (location.protocol === 'file:') throw new Error('file');
-    const base = location.href.split('#')[0].split('?')[0];
-    const r = await fetch(base + '?_=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const text = await r.text();
-    let name = decodeURIComponent((base.split('/').pop() || '')); if (!/\.html?$/i.test(name)) name = 'index.html';
-    const d = new Date(), p2 = function(n) { return String(n).padStart(2, '0'); };
-    dlSave_(new Blob([text], { type: 'text/html;charset=utf-8' }), name.replace(/\.html?$/i, '') + '_' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '.html');
-    st.style.color = '#2E7D32'; st.innerText = tr('dl_html_saved', { kb: Math.round(text.length / 1024) });
-  } catch (e) { st.style.color = '#c62828'; st.innerText = tr('dl_html_fail'); }
-}
-
 /* ---------- 執行者：上傳／修改／刪除 ---------- */
 function goToDownloadAdmin() {
   showPage('page-executor-downloads');
@@ -7982,6 +7976,31 @@ function dlUpload() {
       .adminUploadDownloadFile(f.name, b64, document.getElementById('dl-title').value.trim(), document.getElementById('dl-note').value.trim(), currentExecutorUser, currentExecutorPass);
   };
   reader.readAsDataURL(f);
+}
+// 更新版本：選一個新檔案，換掉這個項目的檔案（名稱、說明不變）
+function dlReplace(f) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.' + DL_ALLOWED.join(',.');
+  inp.onchange = function() {
+    const file = inp.files && inp.files[0];
+    if (!file) return;
+    if (DL_ALLOWED.indexOf(dlExt_(file.name)) < 0) { alert(tr('dl_bad_ext', { list: DL_ALLOWED.join('、') })); return; }
+    if (file.size > DL_MAX_BYTES) { alert(tr('dl_too_big')); return; }
+    if (!confirm(tr('dl_replace_confirm', { name: f.title, file: file.name }))) return;
+    const st = document.getElementById('dl-up-status'); st.innerText = tr('dl_uploading');
+    const reader = new FileReader();
+    reader.onerror = function() { st.innerText = ''; alert(tr('dl_fail')); };
+    reader.onload = function() {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res.success) { st.innerText = ''; alert(res.msg || tr('dl_fail')); return; }
+          dlState.files = res.files; dlRender_(); st.innerText = tr('dl_replaced');
+        })
+        .withFailureHandler(function(err) { st.innerText = ''; alert(tr('dl_fail') + '：' + err.message); })
+        .adminReplaceDownloadFile(f.id, file.name, String(reader.result).split(',')[1] || '', currentExecutorUser, currentExecutorPass);
+    };
+    reader.readAsDataURL(file);
+  };
+  inp.click();
 }
 function dlEdit(f) {
   const t = prompt(tr('dl_edit_title_prompt'), f.title); if (t === null) return;
