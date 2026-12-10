@@ -1579,13 +1579,24 @@ function bgSlotCount_() {
 <!-- 檔案下載區（所有人）：下載執行者放上來的 Excel 等檔案，也可以下載最新版系統網頁 -->
 <div id="page-downloads" class="page" style="margin-top:30px;">
   <h3 style="text-align:center;" data-i18n="dl_title">📥 檔案下載區</h3>
-  <div style="max-width:760px; margin:0 auto;">
+  <div id="dl-login" style="max-width:520px; margin:0 auto;">
+    <div class="lv-card">
+      <b data-i18n="dl_login_title">🔒 檔案下載區需要登入</b>
+      <p style="font-size:12px; color:#666; margin:4px 0 8px;" data-i18n="dl_login_hint">請輸入你的帳號與密碼（一般使用者或執行者都可以）。</p>
+      <div class="dv-row"><label data-i18n="lv_f_user">帳號</label><input id="dl-user" autocomplete="username"></div>
+      <div class="dv-row"><label data-i18n="lv_f_pass">密碼</label><input id="dl-pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter'){dlLogin();}"></div>
+      <div style="margin-top:8px;"><button class="btn-std" style="background:#1565C0; color:white;" id="dl-login-btn" onclick="dlLogin()" data-i18n="dl_login_btn">登入</button>
+        <span id="dl-login-msg" style="margin-left:8px; font-size:13px; color:#c62828; font-weight:bold;"></span></div>
+    </div>
+  </div>
+  <div id="dl-content" style="max-width:760px; margin:0 auto; display:none;">
+    <div class="snl-note" style="text-align:left;"><span id="dl-who"></span>　<a href="javascript:void(0)" onclick="dlLogout()" data-i18n="dl_logout">登出</a></div>
     <p class="snl-note" style="text-align:left;" data-i18n="dl_intro">這裡是給大家下載使用的檔案：工作用的 Excel，以及單機版程式（HTML）。單機版程式下載後存在自己的電腦，用瀏覽器（建議 Chrome 或 Edge）打開就能使用。</p>
     <div class="dv-row" style="margin-top:12px;"><input id="dl-search" oninput="dlRender_()" data-i18n-ph="dl_search_ph" placeholder="搜尋檔名／說明"></div>
     <div id="dl-list"></div>
   </div>
   <div style="text-align:center; margin-top:10px;">
-    <button onclick="goHome()" style="background:#666; color:white;" data-i18n="back_home">回首頁</button>
+    <button onclick="dlLogout(); goHome()" style="background:#666; color:white;" data-i18n="back_home">回首頁</button>
   </div>
 </div>
 
@@ -1605,6 +1616,24 @@ function bgSlotCount_() {
     <div id="dl-admin-list"></div>
   </div>
   <br><button onclick="showPage('page-executor-menu')" style="background:#666; color:white;" data-i18n="inv_back">回上一頁</button>
+</div>
+
+<!-- 指定序號工作區：上傳 SN，比對每個 SN 在哪個棧板、每個棧板各有幾個 -->
+<div id="page-designated-locate" class="page" style="margin-top:30px;">
+  <h3 style="text-align:center;" data-i18n="ds_title">📍 上傳 SN 比對棧板位置</h3>
+  <div style="max-width:820px; margin:0 auto;">
+    <p class="snl-note" style="text-align:left;" data-i18n="ds_note">上傳 Excel：A 欄放 SN（第 1 列的標題 SN 有沒有都可以），一次最多 10,000 個。系統會比對每個 SN 在哪個棧板，並統計每個棧板有幾個；比對範圍是序號入庫倉（序號列表），以及庫存總表裡舊的序號資料。</p>
+    <div class="dv-row"><label>Excel</label><input type="file" id="ds-file" accept=".xlsx,.xls,.csv" onchange="dsFileChosen(this)"></div>
+    <div id="ds-preview" style="font-size:13px; margin:4px 0;"></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin:8px 0;">
+      <button id="ds-run" class="btn-std" style="background:#1565C0; color:white;" onclick="dsRun()" disabled data-i18n="ds_run">比對棧板位置</button>
+      <button id="ds-export" class="btn-std" style="background:#2E7D32; color:white; display:none;" onclick="dsExport()" data-i18n="ds_export">匯出 Excel</button>
+    </div>
+    <div id="ds-report"></div>
+  </div>
+  <div style="text-align:center; margin-top:10px;">
+    <button onclick="showPage('page-designated-menu')" style="background:#666; color:white;" data-i18n="inv_back">回上一頁</button>
+  </div>
 </div>
 
 <!-- 2.5 入庫模式選擇頁 -->
@@ -1928,6 +1957,11 @@ function bgSlotCount_() {
 <!-- 10.6 庫存條件查詢頁 -->
 <div id="page-query-inventory" class="page">
   <h3 data-i18n="query_inv_title">📦 庫存條件查詢</h3>
+  <div style="margin-bottom:10px;">
+    <b data-i18n="query_scope_label">查詢哪一邊的庫存：</b>
+    <label style="margin-left:6px;"><input type="radio" name="query-scope" value="inventory" checked onchange="queryScopeChange()"> <span data-i18n="scope_inv">料號入庫倉（庫存總表）</span></label>
+    <label style="margin-left:10px;"><input type="radio" name="query-scope" value="sn" onchange="queryScopeChange()"> <span data-i18n="scope_sn">序號入庫倉（序號列表）</span></label>
+  </div>
   <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; align-items: center;">
     <label><span data-i18n="label_warehouse">庫別：</span><input type="text" id="query-warehouse" placeholder="例如: WM15" data-i18n-ph="ph_wh_example" style="width: 110px;" onkeydown="if(event.key==='Enter') queryInventoryData();"></label>
     <label><span data-i18n="label_pallet">棧板號：</span><input type="text" id="query-pallet" placeholder="例如: M16" data-i18n-ph="ph_pallet_example" style="width: 110px;" onkeydown="if(event.key==='Enter') queryInventoryData();"></label>
@@ -1945,7 +1979,8 @@ function bgSlotCount_() {
             <th data-i18n="th_part">料號</th>
             <th data-i18n="th_qty">片數</th>
             <th data-i18n="th_pallet">棧板號</th>
-            <th data-i18n="th_users">USERS</th>
+            <th id="inv-th-user" data-i18n="th_users">USERS</th>
+            <th id="inv-th-sn" style="display:none;" data-i18n="snl_t_cnt">SN 筆數</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -2067,6 +2102,12 @@ function bgSlotCount_() {
 <div id="page-rename-search" class="page">
 <h3 data-i18n="rename_title">整棧板編號變更</h3>
 <p style="font-size:12px; color:gray;" data-i18n="rename_hint">請先輸入原棧板號查詢，確認棧板上的物料內容後，再輸入要更換成的新棧板號，並選擇原棧板物料的處理方式。</p>
+<div style="margin:10px 0; text-align:left; max-width:560px;">
+  <b data-i18n="rename_scope_label">要更換哪一邊的資料：</b>
+  <label style="display:block; margin-top:6px;"><input type="radio" name="rename-scope" value="inventory" checked onchange="renameScopeChange()"> <span data-i18n="scope_inv">料號入庫倉（庫存總表）</span></label>
+  <label style="display:block; margin-top:4px;"><input type="radio" name="rename-scope" value="sn" onchange="renameScopeChange()"> <span data-i18n="scope_sn">序號入庫倉（序號列表）</span></label>
+  <div style="font-size:12px; color:gray; margin-top:4px;" data-i18n="rename_scope_hint">料號入庫倉＝以料號入庫的庫存總表；序號入庫倉＝序號入庫、批量上傳序號、原料入庫放的序號列表。兩邊分開處理。</div>
+</div>
 
 <div class="input-with-btn">
   <label style="min-width:90px;" data-i18n="label_old_pallet">原棧板號：</label>
@@ -2346,6 +2387,7 @@ function bgSlotCount_() {
 <div class="menu-box">
 <h3 data-i18n="designated_menu_title">指定序號工作區</h3>
 <div class="menu-grid">
+<button style="background: #00695C; color:white;" onclick="goToDesignatedLocate()" data-i18n="designated_menu_locate">📍 上傳 SN 比對棧板位置</button>
 <button style="background: #4527A0; color:white;" onclick="initDesignatedUploadPage()" data-i18n="designated_menu_single">單一指定序作業</button>
 <button onclick="goHome()" style="background:#666; color:white;" data-i18n="back_home">回首頁</button>
 </div>
@@ -2574,10 +2616,39 @@ const I18N = {
     exec_menu_inventory: "庫存資料維護",
     exec_menu_appearance: "背景圖與畫面設定",
     exec_menu_dataview: "資料檢視與匯出",
+    designated_menu_locate: "📍 上傳 SN 比對棧板位置",
+    ds_title: "📍 上傳 SN 比對棧板位置",
+    ds_note: "上傳 Excel：A 欄放 SN（第 1 列的標題 SN 有沒有都可以），一次最多 10,000 個。系統會比對每個 SN 在哪個棧板，並統計每個棧板有幾個；比對範圍是序號入庫倉（序號列表），以及庫存總表裡舊的序號資料。",
+    ds_run: "比對棧板位置",
+    ds_export: "匯出 Excel",
+    ds_pv: "讀到 {n} 個序號（不重複 {u} 個，重複 {dup} 個）。",
+    ds_err_empty: "【錯誤】沒有讀到任何序號（A 欄要放 SN）！",
+    ds_err_over: "【錯誤】一次最多 {max} 個序號，這個檔案有 {n} 個不重複的序號，請拆成多個檔案！",
+    ds_sum: "上傳 {req} 個序號：找到 {found} 個、找不到 {miss} 個；分布在 {pal} 個棧板",
+    ds_pallet_title: "各棧板統計（這次上傳的 SN 在每個棧板有幾個）",
+    ds_detail_title: "每個 SN 的位置（{n} 筆）",
+    ds_missing_title: "找不到的 SN（{n} 個）",
+    ds_th_cnt: "上傳的 SN 在此棧板",
+    ds_th_total: "此棧板序號總數",
+    ds_th_src: "來源",
+    ds_src_sn: "序號入庫倉",
+    ds_src_inv: "庫存總表（舊序號）",
+    ds_not_found: "找不到",
+    ds_sheet_detail: "SN位置明細",
+    ds_sheet_pallet: "棧板統計",
+    ds_sheet_missing: "找不到的SN",
+    ds_file_prefix: "SN棧板位置比對",
     choice_downloads: "📥 檔案下載區",
     exec_menu_downloads: "檔案下載區管理",
     dl_title: "📥 檔案下載區",
     dl_search_ph: "搜尋檔名／說明",
+    dl_login_title: "🔒 檔案下載區需要登入",
+    dl_login_hint: "請輸入你的帳號與密碼（一般使用者或執行者都可以）。",
+    dl_login_btn: "登入",
+    dl_logout: "登出",
+    dl_who: "已登入：{u}",
+    dl_need_login: "請輸入帳號與密碼！",
+    dl_relogin: "登入已經失效，請重新登入。",
     dl_intro: "這裡是給大家下載使用的檔案：工作用的 Excel，以及單機版程式（HTML）。單機版程式下載後存在自己的電腦，用瀏覽器（建議 Chrome 或 Edge）打開就能使用。",
     dl_group_excel: "📗 工作用 Excel",
     dl_group_html: "🌐 單機程式（HTML）",
@@ -2613,7 +2684,7 @@ const I18N = {
     pr_title: "🖨️ 列印盤點單",
     pr_tab_pallet: "棧板盤點單（A4）",
     pr_tab_carton: "箱盤點單（A4 四小張）",
-    pr_note_pallet: "一個棧板印一張 A4：料號欄印棧板號、架位印倉別（多個倉別用 / 連接）、總數量，計算程序列出這個棧板每個倉別、料號的數量（一頁 11 行，超過會接續下一頁）。",
+    pr_note_pallet: "一個棧板印一張 A4：料號欄印棧板號、架位印倉別（多個倉別用 / 連接）、總數量，計算程序列出這個棧板每個倉別、料號的數量（一頁 11 行，超過會接續下一頁）。要只印某幾個料號，按每個棧板右邊的「選擇料號」勾選，總數量只會算勾選的料號。",
     pr_note_carton: "一張 A4 分成 4 小張，一小張一箱：印料號、倉別、數量，計算程序寫「N PCS x 1 BOX = N PCS」。箱號來自序號列表的「箱號」欄。",
     pr_f_carton: "箱號",
     pr_opt_sn: "棧板上「序號列表」的資料也一起統計（取消勾選＝只統計庫存總表）",
@@ -2624,6 +2695,9 @@ const I18N = {
     pr_none_pallet: "沒有符合條件的棧板",
     pr_none_carton: "沒有符合條件的箱號（箱號來自序號列表的「箱號」欄）",
     pr_item_pallet: "棧板 {p}　倉別 {wh}　{n} 行　總數量 {q}",
+    pr_pick: "選擇料號",
+    pr_sub_row: "{wh}　{part}　數量 {q}",
+    pr_item_partial: "只印 {n} 行，總數量 {q}",
     pr_item_carton: "箱號 {c}　倉別 {wh}　料號 {part}　棧板 {p}　數量 {q}",
     pr_settings: "列印設定",
     pr_date: "日期",
@@ -2738,6 +2812,8 @@ const I18N = {
     snl_t_pallets: "棧板數",
     snl_sub_wh: "【倉別 {w} 小計】",
     snl_sheet_count: "序號盤點表",
+    snl_sheet_loc: "料號位置表",
+    snl_t_loc: "位置（棧板-數量）",
     snl_cut_view: "（序號列表只顯示前 {shown} 筆；「序號盤點表」與「序號總計」是全部 {total} 筆的數字，匯出 Excel 會包含全部）",
     snl_loading: "查詢中...",
     snl_summary: "共 {pallets} 個棧板、{total} 筆序號，數量合計 {qty}",
@@ -2771,8 +2847,8 @@ const I18N = {
     batch_over_limit: "【錯誤】序號超過上限！一次最多 {max} 筆，檔案裡還有 {n} 筆在第 {max1} 列之後，已立即停止動作，請拆成多個檔案上傳。",
     pallet_sn_only: "此棧板在「序號列表」裡有 {n} 筆序號（數量 {qty}），庫存總表沒有資料。整棧板發料會一併刪除這些序號。",
     pallet_sn_note: "另有序號列表 {n} 筆（數量 {qty}），會一併出庫。",
-    rename_sn_only: "這個棧板只有「序號列表」的資料，這個頁面的整棧板改號目前只支援庫存總表裡有資料的棧板。",
-    rename_sn_note: "（序號列表另有 {n} 筆會一併改號）",
+    rename_sn_only: "這個棧板在「料號入庫倉」沒有資料，只有「序號入庫倉」的序號。請在上面改選「序號入庫倉（序號列表）」再查詢。",
+    rename_sn_note: "（序號入庫倉另有 {n} 筆，這次不會更換；要更換請改選「序號入庫倉」）",
     exec_menu_users: "使用者與權限",
     ac_title: "👥 使用者與權限",
     ac_form_add: "新增帳號",
@@ -3172,9 +3248,9 @@ const I18N = {
     alert_adjust_need_search: "請至少輸入庫別、棧板號或料號其中一項！",
     alert_adjust_need_select: "請至少勾選一項要異動的資料，並修改棧板號、料號或片數其中一項！",
     adjust_no_change_row: "（此列已勾選但未修改任何欄位，將被忽略）",
-    success_pick_out: "【操作者: {user}】\\n發貨完成！本次共出庫 {qty} 片。",
-    success_adjust: "【操作者: {user}】\\n異動完成！成功更新 {n} 筆資料。",
-    success_adjust_delete: "【操作者: {user}】\\n刪除完成！成功刪除 {n} 筆資料。",
+    success_pick_out: "【操作者: {user}】\n發貨完成！本次共出庫 {qty} 片。",
+    success_adjust: "【操作者: {user}】\n異動完成！成功更新 {n} 筆資料。",
+    success_adjust_delete: "【操作者: {user}】\n刪除完成！成功刪除 {n} 筆資料。",
     exception_adjust: "異動完成，但有 {n} 筆資料因已被他人異動而失敗，請重新查詢後再試一次。",
     inbound_merged_note: "（其中 {qty} 片為與既有同棧板/庫別/料號資料自動加總）",
     cam_title: "📷 條碼掃描",
@@ -3217,7 +3293,7 @@ const I18N = {
     alert_need_file: "請選擇要上傳的 K01USN Excel 檔案！",
     alert_need_sn_input: "請輸入或刷入序號！",
     confirm_batch_submit: "再次確認：即將對 {count} 筆序號執行「{mode}」動作，確定要送單嗎？",
-    err_prefix: "🛑 錯誤：\\n",
+    err_prefix: "🛑 錯誤：\n",
     sys_err_prefix: "系統錯誤：",
     file_read_err_prefix: "讀取檔案時發生錯誤：",
     processing: "驗證帳密並寫入中...",
@@ -3230,19 +3306,21 @@ const I18N = {
     inv_no_result: "查無符合條件的庫存資料！",
     inv_no_result_row: "無符合資料",
     inv_result_summary: "共查到 {n} 筆項目，總片數： {qty} 片",
+    query_scope_label: "查詢哪一邊的庫存：",
+    inv_result_summary_sn: "序號入庫倉：共 {n} 組（庫別＋料號＋棧板），{sn} 筆序號，片數合計 {qty}",
     no_data_row: "無資料",
     pallet_summary: "此棧板目前在庫總數： {qty} 片 (共 {n} 筆序號)",
     pallet_no_stock: "該棧板目前無在庫資料！",
-    success_part_inbound: "【操作者: {user}】\\n成功將 棧板:{pallet} / 庫別:{wh} / 料號:{part} 入庫共 {qty} 片！",
-    success_part_inbound_multi: "【操作者: {user}】\\n成功將 棧板:{pallet} 入庫 {n} 組料號：{items}",
+    success_part_inbound: "【操作者: {user}】\n成功將 棧板:{pallet} / 庫別:{wh} / 料號:{part} 入庫共 {qty} 片！",
+    success_part_inbound_multi: "【操作者: {user}】\n成功將 棧板:{pallet} 入庫 {n} 組料號：{items}",
     part_items_title: "庫別／料號／數量",
     part_items_hint: "同一棧板可一次輸入多組料號，點選右側「＋」新增一組，「－」可刪除多餘列。",
     part_total_summary: "目前共 {n} 組，合計數量：{qty} 片",
-    success_sn_inbound: "【操作者: {user}】\\n成功將 棧板:{pallet} 資料歸檔，總計入庫 {count} 筆序號。",
+    success_sn_inbound: "【操作者: {user}】\n成功將 棧板:{pallet} 資料歸檔，總計入庫 {count} 筆序號。",
     success_pallet_out: "棧板號 {pallet} 已由 {user} 全數發料並自庫存表格中移除。",
     success_sn_out: "發料完成！指定的 {n} 個序號已全數成功從庫存中移除。",
     exception_sn_out: "發料處理完畢！成功發料移除 {n} 個序號。但其中有 {m} 個序號「不存在於庫房中」，請選擇是否檢視。",
-    success_batch_in: "【操作者: {user}】\\n批量上傳完成！成功入庫 {count} 筆序號 (庫別:{wh} / 料號:{part})。",
+    success_batch_in: "【操作者: {user}】\n批量上傳完成！成功入庫 {count} 筆序號 (庫別:{wh} / 料號:{part})。",
     success_batch_out: "批量發料完成！指定的 {n} 個序號已全數成功從庫存中移除。",
     exception_batch_out: "批量發料處理完畢！成功發料移除 {n} 個序號。但其中有 {m} 個序號「不存在於庫房中」，請選擇是否檢視。",
     batch_confirm_summary_html: '<p><strong>操作類型：</strong>{mode}</p><p><strong>棧板號：</strong>{pallet}</p><p><strong>庫別：</strong>{wh}</p><p><strong>料號：</strong>{part}</p><p><strong>檔案內共讀取到序號：</strong><span style="color:blue; font-size:20px;">{count}</span> 筆</p><p style="color:#d32f2f;">請確認以上總數無誤，確認送出後才會實際寫入/移除庫存資料。</p>',
@@ -3261,10 +3339,15 @@ const I18N = {
     label_choose_file_part: "選擇 Excel 檔案 (K01USN-1.xlsx)：",
     batch_confirm_summary_part_html: '<p><strong>操作類型：</strong>以料號入庫(批量)</p><p><strong>檔案內共讀取到資料：</strong><span style="color:blue; font-size:20px;">{count}</span> 列</p><p><strong>總數量：</strong>{qty}</p><p><strong>涉及棧板數：</strong>{pallets}</p><p style="color:#d32f2f;">請確認以上總數無誤，確認送出後才會實際寫入庫存資料。</p>',
     confirm_batch_part_submit: "確定要以料號入庫(批量)方式送出這 {count} 列資料嗎？",
-    success_batch_part_in: "【操作者: {user}】\\n批量以料號入庫完成！成功新增 {count} 列資料，總數量 {qty}。",
+    success_batch_part_in: "【操作者: {user}】\n批量以料號入庫完成！成功新增 {count} 列資料，總數量 {qty}。",
     btn_page_back: "⬅ 上一頁",
     choice_rename_pallet: "更換整個棧板號",
     rename_title: "整棧板編號變更",
+    rename_scope_label: "要更換哪一邊的資料：",
+    scope_inv: "料號入庫倉（庫存總表）",
+    scope_sn: "序號入庫倉（序號列表）",
+    rename_scope_hint: "料號入庫倉＝以料號入庫的庫存總表；序號入庫倉＝序號入庫、批量上傳序號、原料入庫放的序號列表。兩邊分開處理。",
+    success_rename_pallet_sn: "【操作者: {user}】\n序號入庫倉棧板編號變更成功！\n原棧板 {old} → 新棧板 {new}，共 {n} 筆序號，數量合計 {qty}。",
     rename_hint: "請先輸入原棧板號查詢，確認棧板上的物料內容後，再輸入要更換成的新棧板號，並選擇原棧板物料的處理方式。",
     label_old_pallet: "原棧板號：",
     label_new_pallet: "新棧板號：",
@@ -3290,7 +3373,7 @@ const I18N = {
     rename_after_new_label: "新棧板",
     rename_after_new_will: "更換後將有如下內容",
     rename_after_total: "共 {n} 筆項目，總片數： {qty} 片",
-    success_rename_pallet: "【操作者: {user}】\\n棧板編號變更完成！原棧板 {old} → 新棧板 {new}，共處理 {n} 筆，合計 {qty} 片。",
+    success_rename_pallet: "【操作者: {user}】\n棧板編號變更完成！原棧板 {old} → 新棧板 {new}，共處理 {n} 筆，合計 {qty} 片。",
     choice_special: "K01特殊倉",
     choice_issue: "K01異常帳務區",
     special_choice_title: "K01特殊倉",
@@ -3314,7 +3397,7 @@ const I18N = {
     alert_fill_pallet_wh_part_special: "請務必填寫 棧板號 與 料號！",
     alert_need_doc_no: "請至少輸入一組進出庫單號！",
     alert_need_special_reason: "請說明入特殊倉的原因！",
-    success_special: "【操作者: {user}】\\n{direction}完成！棧板:{pallet} / 料號:{part}，共處理 {qty} 片。",
+    success_special: "【操作者: {user}】\n{direction}完成！棧板:{pallet} / 料號:{part}，共處理 {qty} 片。",
     issue_menu_title: "K01異常帳務區",
     issue_menu_report: "單據異常回報",
     issue_report_title: "📋 單據異常回報",
@@ -3392,10 +3475,39 @@ const I18N = {
     exec_menu_inventory: "Inventory Data Maintenance",
     exec_menu_appearance: "Backgrounds & Layout",
     exec_menu_dataview: "Data View & Export",
+    designated_menu_locate: "📍 Upload SNs to Find Pallet Locations",
+    ds_title: "📍 Upload SNs to Find Pallet Locations",
+    ds_note: "Upload an Excel file: column A holds the SNs (a header row \"SN\" is optional), up to 10,000 at a time. The system finds the pallet of every SN and counts how many are on each pallet. It searches the serial inbound warehouse (serial list) and the old serial data in the inventory table.",
+    ds_run: "Find pallet locations",
+    ds_export: "Export Excel",
+    ds_pv: "Read {n} serial numbers ({u} unique, {dup} repeated).",
+    ds_err_empty: "[Error] No serial numbers found (put the SNs in column A)!",
+    ds_err_over: "[Error] At most {max} serial numbers at a time; this file has {n} unique ones. Please split it!",
+    ds_sum: "{req} serial numbers uploaded: {found} found, {miss} not found; spread over {pal} pallets",
+    ds_pallet_title: "Pallet summary (how many of the uploaded SNs are on each pallet)",
+    ds_detail_title: "Location of every SN ({n})",
+    ds_missing_title: "SNs not found ({n})",
+    ds_th_cnt: "Uploaded SNs on this pallet",
+    ds_th_total: "All SNs on this pallet",
+    ds_th_src: "Source",
+    ds_src_sn: "Serial inbound warehouse",
+    ds_src_inv: "Inventory table (old SN)",
+    ds_not_found: "Not found",
+    ds_sheet_detail: "SN Locations",
+    ds_sheet_pallet: "Pallet Summary",
+    ds_sheet_missing: "Not Found",
+    ds_file_prefix: "SN_pallet_locations",
     choice_downloads: "📥 File Downloads",
     exec_menu_downloads: "File Downloads Admin",
     dl_title: "📥 File Downloads",
     dl_search_ph: "Search file name / note",
+    dl_login_title: "🔒 Sign in to use File Downloads",
+    dl_login_hint: "Enter your account and password (regular users and executors both work).",
+    dl_login_btn: "Sign in",
+    dl_logout: "Sign out",
+    dl_who: "Signed in: {u}",
+    dl_need_login: "Please enter your account and password!",
+    dl_relogin: "Your sign-in has expired. Please sign in again.",
     dl_intro: "Files for everyone to download: work Excel files and standalone programs (HTML). Save a standalone program on your computer and open it with a browser (Chrome or Edge recommended).",
     dl_group_excel: "📗 Work Excel files",
     dl_group_html: "🌐 Standalone programs (HTML)",
@@ -3431,7 +3543,7 @@ const I18N = {
     pr_title: "🖨️ Print Count Sheets",
     pr_tab_pallet: "Pallet count sheet (A4)",
     pr_tab_carton: "Carton count sheet (4 per A4)",
-    pr_note_pallet: "One A4 per pallet: the pallet no. goes in the part-no. field, warehouses (joined with /) in the shelf field, plus the total quantity; the calculation area lists the quantity of every warehouse / part no. (11 rows per page; more rows continue on the next page).",
+    pr_note_pallet: "One A4 per pallet: the pallet no. goes in the part-no. field, warehouses (joined with /) in the shelf field, plus the total quantity; the calculation area lists the quantity of every warehouse / part no. (11 rows per page; more rows continue on the next page). To print only some part numbers, press \"Pick part nos.\" on the pallet and tick them; the total counts only the ticked part numbers.",
     pr_note_carton: "One A4 holds 4 small sheets, one carton each: part no., warehouse and quantity, with the calculation \"N PCS x 1 BOX = N PCS\". Carton numbers come from the \"Carton No.\" column of the serial list.",
     pr_f_carton: "Carton",
     pr_opt_sn: "Also count the serial list data on the pallet (unchecked = inventory table only)",
@@ -3442,6 +3554,9 @@ const I18N = {
     pr_none_pallet: "No pallet matches",
     pr_none_carton: "No carton matches (carton numbers come from the \"Carton No.\" column of the serial list)",
     pr_item_pallet: "Pallet {p}  Wh {wh}  {n} rows  Qty {q}",
+    pr_pick: "Pick part nos.",
+    pr_sub_row: "{wh}  {part}  Qty {q}",
+    pr_item_partial: "printing only {n} row(s), total quantity {q}",
     pr_item_carton: "Carton {c}  Wh {wh}  Part {part}  Pallet {p}  Qty {q}",
     pr_settings: "Print settings",
     pr_date: "Date",
@@ -3556,6 +3671,8 @@ const I18N = {
     snl_t_pallets: "Pallets",
     snl_sub_wh: "[Warehouse {w} subtotal]",
     snl_sheet_count: "SN Count Sheet",
+    snl_sheet_loc: "Part Locations",
+    snl_t_loc: "Locations (pallet-qty)",
     snl_cut_view: "(the serial list shows only the first {shown}; the \"SN count sheet\" and \"SN totals\" cover all {total}, and the Excel export includes everything)",
     snl_loading: "Searching...",
     snl_summary: "{pallets} pallets, {total} serial numbers, total quantity {qty}",
@@ -3589,8 +3706,8 @@ const I18N = {
     batch_over_limit: "[Error] Too many serial numbers! At most {max} per upload; the file has {n} more after row {max1}. Stopped. Please split it into several files.",
     pallet_sn_only: "This pallet has {n} serial number(s) in the serial list (qty {qty}) and nothing in the inventory table. Shipping the whole pallet deletes them too.",
     pallet_sn_note: "The serial list has {n} more (qty {qty}); they are shipped out too.",
-    rename_sn_only: "This pallet only has data in the serial list; whole-pallet renaming on this page currently supports pallets that have data in the inventory table.",
-    rename_sn_note: "(the serial list has {n} more that will be renamed too)",
+    rename_sn_only: "This pallet has no data in the part-number warehouse, only serial numbers in the serial warehouse. Choose \"Serial inbound warehouse (serial list)\" above and search again.",
+    rename_sn_note: "(the serial list has {n} more that will NOT be renamed this time; choose \"Serial inbound warehouse\" to rename them)",
     exec_menu_users: "Users & Permissions",
     ac_title: "👥 Users & Permissions",
     ac_form_add: "Add account",
@@ -3990,9 +4107,9 @@ const I18N = {
     alert_adjust_need_search: "Please enter at least a warehouse, pallet no. or part no.!",
     alert_adjust_need_select: "Please check at least one item and change its pallet no., part no. or quantity!",
     adjust_no_change_row: "(This row is checked but nothing was changed, so it will be ignored)",
-    success_pick_out: "[Operator: {user}]\\nOutbound complete! {qty} pcs shipped out in total.",
-    success_adjust: "[Operator: {user}]\\nAdjustment complete! {n} record(s) updated successfully.",
-    success_adjust_delete: "[Operator: {user}]\\nDeletion complete! {n} record(s) deleted successfully.",
+    success_pick_out: "[Operator: {user}]\nOutbound complete! {qty} pcs shipped out in total.",
+    success_adjust: "[Operator: {user}]\nAdjustment complete! {n} record(s) updated successfully.",
+    success_adjust_delete: "[Operator: {user}]\nDeletion complete! {n} record(s) deleted successfully.",
     exception_adjust: "Adjustment complete, but {n} record(s) failed because they were changed by someone else. Please search again and retry.",
     inbound_merged_note: "({qty} pcs of which were auto-merged into an existing record with the same pallet/warehouse/part)",
     cam_title: "📷 Barcode Scan",
@@ -4035,7 +4152,7 @@ const I18N = {
     alert_need_file: "Please select the K01USN Excel file to upload!",
     alert_need_sn_input: "Please enter or scan an SN!",
     confirm_batch_submit: 'Confirm again: you are about to perform "{mode}" on {count} SN(s). Submit now?',
-    err_prefix: "🛑 Error:\\n",
+    err_prefix: "🛑 Error:\n",
     sys_err_prefix: "System error: ",
     file_read_err_prefix: "Error reading file: ",
     processing: "Verifying credentials and saving...",
@@ -4048,19 +4165,21 @@ const I18N = {
     inv_no_result: "No inventory data matches these conditions!",
     inv_no_result_row: "No matching data",
     inv_result_summary: "Found {n} item(s), total quantity: {qty}",
+    query_scope_label: "Which inventory to search:",
+    inv_result_summary_sn: "Serial inbound warehouse: {n} groups (warehouse + part + pallet), {sn} serial numbers, total quantity {qty}",
     no_data_row: "No data",
     pallet_summary: "Current total on this pallet: {qty} pcs ({n} SN records)",
     pallet_no_stock: "No inventory currently on this pallet!",
-    success_part_inbound: "[Operator: {user}]\\nSuccessfully added Pallet:{pallet} / Warehouse:{wh} / Part:{part}, total {qty} pcs inbound!",
-    success_part_inbound_multi: "[Operator: {user}]\\nPallet:{pallet} inbound complete for {n} item(s): {items}",
+    success_part_inbound: "[Operator: {user}]\nSuccessfully added Pallet:{pallet} / Warehouse:{wh} / Part:{part}, total {qty} pcs inbound!",
+    success_part_inbound_multi: "[Operator: {user}]\nPallet:{pallet} inbound complete for {n} item(s): {items}",
     part_items_title: "Warehouse / Part No. / Qty",
     part_items_hint: "You can enter multiple parts for the same pallet at once. Click \"+\" on the right to add another row, or \"-\" to remove an extra row.",
     part_total_summary: "{n} item(s), total quantity: {qty} pcs",
-    success_sn_inbound: "[Operator: {user}]\\nPallet:{pallet} data has been filed, {count} SN(s) inbound in total.",
+    success_sn_inbound: "[Operator: {user}]\nPallet:{pallet} data has been filed, {count} SN(s) inbound in total.",
     success_pallet_out: "Pallet {pallet} was fully shipped out by {user} and removed from inventory.",
     success_sn_out: "Outbound complete! The {n} specified SN(s) have all been removed from inventory.",
     exception_sn_out: 'Outbound processing complete! {n} SN(s) were successfully removed. However, {m} SN(s) were "not found in inventory" \u2014 would you like to view them?',
-    success_batch_in: "[Operator: {user}]\\nBatch upload complete! {count} SN(s) successfully added inbound (Warehouse:{wh} / Part:{part}).",
+    success_batch_in: "[Operator: {user}]\nBatch upload complete! {count} SN(s) successfully added inbound (Warehouse:{wh} / Part:{part}).",
     success_batch_out: "Batch outbound complete! The {n} specified SN(s) have all been removed from inventory.",
     exception_batch_out: 'Batch outbound processing complete! {n} SN(s) were successfully removed. However, {m} SN(s) were "not found in inventory" \u2014 would you like to view them?',
     batch_confirm_summary_html: '<p><strong>Operation Type:</strong>{mode}</p><p><strong>Pallet No.:</strong>{pallet}</p><p><strong>Warehouse:</strong>{wh}</p><p><strong>Part No.:</strong>{part}</p><p><strong>Total SN(s) read from file:</strong><span style="color:blue; font-size:20px;">{count}</span></p><p style="color:#d32f2f;">Please confirm the total is correct \u2014 submitting will actually write/remove inventory data.</p>',
@@ -4079,10 +4198,15 @@ const I18N = {
     label_choose_file_part: "Select Excel File (K01USN-1.xlsx):",
     batch_confirm_summary_part_html: '<p><strong>Operation Type:</strong>Batch Inbound by Part No.</p><p><strong>Rows read from file:</strong><span style="color:blue; font-size:20px;">{count}</span></p><p><strong>Total Qty:</strong>{qty}</p><p><strong>Pallets involved:</strong>{pallets}</p><p style="color:#d32f2f;">Please confirm the total is correct \u2014 submitting will actually write inventory data.</p>',
     confirm_batch_part_submit: "Submit these {count} row(s) as Batch Inbound by Part No.?",
-    success_batch_part_in: "[Operator: {user}]\\nBatch Inbound by Part No. complete! {count} row(s) added, total qty {qty}.",
+    success_batch_part_in: "[Operator: {user}]\nBatch Inbound by Part No. complete! {count} row(s) added, total qty {qty}.",
     btn_page_back: "⬅ Back",
     choice_rename_pallet: "Change Entire Pallet No.",
     rename_title: "Pallet Number Change",
+    rename_scope_label: "Which data to rename:",
+    scope_inv: "Part-number warehouse (inventory table)",
+    scope_sn: "Serial inbound warehouse (serial list)",
+    rename_scope_hint: "Part-number warehouse = the inventory table filled by part-number inbound; serial inbound warehouse = the serial list filled by serial inbound, batch SN upload and raw material inbound. The two sides are handled separately.",
+    success_rename_pallet_sn: "[Operator: {user}]\nSerial warehouse pallet renamed!\nPallet {old} -> {new}, {n} serial numbers, total quantity {qty}.",
     rename_hint: "First search the original pallet no. to review its contents, then enter the new pallet no. and choose how to handle the original pallet's materials.",
     label_old_pallet: "Original Pallet No.:",
     label_new_pallet: "New Pallet No.:",
@@ -4108,7 +4232,7 @@ const I18N = {
     rename_after_new_label: "New pallet",
     rename_after_new_will: "will contain the following after the change",
     rename_after_total: "{n} item(s) in total, total quantity: {qty}",
-    success_rename_pallet: "[Operator: {user}]\\nPallet number change complete! Pallet {old} \u2192 Pallet {new}, {n} record(s) processed, {qty} pcs in total.",
+    success_rename_pallet: "[Operator: {user}]\nPallet number change complete! Pallet {old} \u2192 Pallet {new}, {n} record(s) processed, {qty} pcs in total.",
     choice_special: "K01 Special Warehouse",
     choice_issue: "K01 Exception Accounting",
     special_choice_title: "K01 Special Warehouse",
@@ -4132,7 +4256,7 @@ const I18N = {
     alert_fill_pallet_wh_part_special: "Please fill in the Pallet No. and Part No.!",
     alert_need_doc_no: "Please enter at least one order/document number!",
     alert_need_special_reason: "Please explain the reason for entering the special warehouse!",
-    success_special: "[Operator: {user}]\\n{direction} complete! Pallet:{pallet} / Part:{part}, {qty} pcs processed in total.",
+    success_special: "[Operator: {user}]\n{direction} complete! Pallet:{pallet} / Part:{part}, {qty} pcs processed in total.",
     issue_menu_title: "K01 Exception Accounting",
     issue_menu_report: "Document Exception Report",
     issue_report_title: "\ud83d\udccb Document Exception Report",
@@ -4909,7 +5033,7 @@ const PAGE_LEVEL = {
   // 第 1 張（lv1.webp）DOA 大門
   'page-welcome': 1, 'page-executor-login': 1, 'page-executor-menu': 1, 'page-executor-region': 1, 'page-executor-changelog': 1, 'page-executor-inventory': 1, 'page-executor-appearance': 1, 'page-executor-data': 1, 'page-executor-downloads': 1, 'page-executor-rawrules': 1, 'page-executor-snm': 1, 'page-executor-users': 1, 'page-executor-leave-approve': 1, 'page-executor-leave-settings': 1,
   // 第 2 張（lv2.webp）火鍋
-  'page-choice': 2, 'page-designated-menu': 2, 'page-designated-upload': 2, 'page-designated-scan': 2, 'page-success': 2,
+  'page-choice': 2, 'page-designated-menu': 2, 'page-designated-locate': 2, 'page-designated-upload': 2, 'page-designated-scan': 2, 'page-success': 2,
   // 第 3 張（lv3.webp）烤肉
   'page-inbound-choice': 3, 'page-inbound-raw': 3, 'page-inbound-input': 3, 'page-inbound-part': 3, 'page-inbound-confirm': 3,
   // 第 4 張（lv4.webp）野餐
@@ -7172,6 +7296,20 @@ function snlCountGroups_(data) {
     return { wh: w, rows: rows, cnt: rows.reduce(function(s, r) { return s + Number(r[2] || 0); }, 0), qty: snlR_(rows.reduce(function(s, r) { return s + Number(r[3] || 0); }, 0)) };
   });
 }
+// 料號位置表：同倉別、同料號分布在哪些棧板、各有多少，例如 CMB9 / 555.09802.0055 / A3-5,A5-1
+function snlLocations_(data) {
+  const map = {};
+  (data.summary || []).forEach(function(r) {
+    const k = r[1] + '\u0001' + r[2];
+    (map[k] = map[k] || { wh: r[1], part: r[2], pals: [] }).pals.push([r[0], r[4]]);
+  });
+  return Object.keys(map).map(function(k) {
+    const m = map[k];
+    m.pals.sort(function(a, b) { return snlCmp_(a[0], b[0]); });
+    m.text = m.pals.map(function(p) { return p[0] + '-' + snlR_(p[1]); }).join(',');
+    return m;
+  }).sort(function(a, b) { return snlCmp_(a.wh, b.wh) || snlCmp_(a.part, b.part); });
+}
 function snlSummaryGroups_(data) {
   const map = {};
   data.summary.forEach(function(r) { (map[r[0]] = map[r[0]] || []).push(r); });
@@ -7218,15 +7356,16 @@ function snlRender_() {
   cbx.appendChild(apEl_('div', 'snl-note', tr('snl_count_note'))).style.textAlign = 'left';
   if (!(d.counts || []).length) cbx.appendChild(apEl_('div', 'lv-card', tr('snl_none')));
   else {
-    const ct = snlTable_([tr('snl_h_wh'), tr('snl_h_part'), tr('snl_t_cnt'), tr('snl_h_qty'), tr('snl_t_pallets')]);
+    const ct = snlTable_([tr('snl_h_wh'), tr('snl_h_part'), tr('snl_t_cnt'), tr('snl_h_qty'), tr('snl_t_pallets'), tr('snl_t_loc')]);
     const cb = ct.querySelector('tbody');
+    const locMap = {}; snlLocations_(d).forEach(function(m) { locMap[m.wh + '\u0001' + m.part] = m.text; });
     let cc = 0, cq = 0;
     snlCountGroups_(d).forEach(function(g) {
-      g.rows.forEach(function(r) { snlRow_(cb, [r[0], r[1], r[2], snlR_(r[3]), r[4]]); });
-      snlRow_(cb, [tr('snl_sub_wh', { w: g.wh }), '', g.cnt, g.qty, ''], 'snl-sub');
+      g.rows.forEach(function(r) { snlRow_(cb, [r[0], r[1], r[2], snlR_(r[3]), r[4], locMap[r[0] + '\u0001' + r[1]] || '']); });
+      snlRow_(cb, [tr('snl_sub_wh', { w: g.wh }), '', g.cnt, g.qty, '', ''], 'snl-sub');
       cc += g.cnt; cq += g.qty;
     });
-    snlRow_(cb, [tr('snl_grand'), '', cc, snlR_(cq), d.pallets], 'snl-grand');
+    snlRow_(cb, [tr('snl_grand'), '', cc, snlR_(cq), d.pallets, ''], 'snl-grand');
     cbx.appendChild(ct);
   }
 
@@ -7290,6 +7429,12 @@ function snlExport() {
     const wsc = XLSX.utils.aoa_to_sheet(ac);
     wsc['!cols'] = [{ wch: 18 }, { wch: 30 }, { wch: 12 }, { wch: 12 }, { wch: 10 }];
 
+    // 2.6) 料號位置表：同倉別、同料號，分布在哪些棧板、各有多少（A3-5,A5-1）
+    const al = [[tr('snl_h_wh'), tr('snl_h_part'), tr('snl_t_loc')]];
+    snlLocations_(res).forEach(function(m) { al.push([m.wh, m.part, m.text]); });
+    const wsl = XLSX.utils.aoa_to_sheet(al);
+    wsl['!cols'] = [{ wch: 18 }, { wch: 30 }, { wch: 80 }];
+
     // 3) 序號明細：平面表（可用 Excel 篩選、樞紐分析）
     const a3 = [[tr('snl_t_pallet'), tr('snl_h_wh'), tr('snl_h_part'), 'SN', tr('snl_h_qty'), tr('snl_h_carton')]];
     groups.forEach(function(g) { g.rows.forEach(function(r) { a3.push([g.pallet, r[1], r[2], r[3], Number(r[4]), r[5] || '']); }); });
@@ -7300,6 +7445,7 @@ function snlExport() {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws1, tr('snl_sheet_list'));
     XLSX.utils.book_append_sheet(wb, wsc, tr('snl_sheet_count'));
+    XLSX.utils.book_append_sheet(wb, wsl, tr('snl_sheet_loc'));
     XLSX.utils.book_append_sheet(wb, ws2, tr('snl_sheet_total'));
     XLSX.utils.book_append_sheet(wb, ws3, tr('snl_sheet_flat'));
     const fname = tr('snl_sheet_list') + '_' + now.getFullYear() + p2(now.getMonth() + 1) + p2(now.getDate()) + '_' + p2(now.getHours()) + p2(now.getMinutes()) + '.xlsx';
@@ -7835,23 +7981,75 @@ function prRenderList_() {
   const items = prState.tab === 'pallet' ? prState.pallets : prState.cartons;
   if (!items.length) { box.appendChild(apEl_('div', 'lv-card', tr(prState.tab === 'pallet' ? 'pr_none_pallet' : 'pr_none_carton'))); prUpdateCount_(); return; }
   items.forEach(function(it, idx) {
+    if (prState.tab === 'pallet') { box.appendChild(prPalletItem_(it, idx)); return; }
     const row = document.createElement('label'); row.className = 'lv-card'; row.style.cssText = 'display:flex; gap:8px; align-items:center; cursor:pointer; margin:4px 0;';
     const cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'pr-cb'; cb.dataset.idx = idx; cb.onchange = prUpdateCount_;
     const txt = document.createElement('span'); txt.style.cssText = 'flex:1; font-size:13px; word-break:break-all;';
-    if (prState.tab === 'pallet') {
-      const whs = []; it[1].forEach(function(r) { if (whs.indexOf(r[0]) < 0) whs.push(r[0]); });
-      txt.innerText = tr('pr_item_pallet', { p: it[0], wh: whs.join('/') || '—', n: it[1].length, q: prFmt_(it[2]) });
-    } else {
-      txt.innerText = tr('pr_item_carton', { c: it[0], wh: it[1] || '—', part: it[2] || '—', p: it[3] || '—', q: prFmt_(it[4]) });
-    }
+    txt.innerText = tr('pr_item_carton', { c: it[0], wh: it[1] || '—', part: it[2] || '—', p: it[3] || '—', q: prFmt_(it[4]) });
     row.appendChild(cb); row.appendChild(txt); box.appendChild(row);
   });
   document.getElementById('pr-all').checked = false;
   prUpdateCount_();
 }
-function prSelectAll(on) { document.querySelectorAll('#pr-list .pr-cb').forEach(function(c) { c.checked = on; }); prUpdateCount_(); }
+// 棧板項目：勾選棧板，也可以展開「選擇料號」只印指定的料號（總數量只算勾選的那幾行）
+function prPalletItem_(it, idx) {
+  const card = apEl_('div', 'lv-card'); card.style.margin = '4px 0';
+  const head = document.createElement('div'); head.style.cssText = 'display:flex; gap:8px; align-items:center;';
+  const lab = document.createElement('label'); lab.style.cssText = 'display:flex; gap:8px; align-items:center; cursor:pointer; flex:1; min-width:0;';
+  const cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'pr-cb'; cb.dataset.idx = idx;
+  const txt = document.createElement('span'); txt.style.cssText = 'flex:1; font-size:13px; word-break:break-all;';
+  lab.appendChild(cb); lab.appendChild(txt);
+  const tg = document.createElement('button'); tg.type = 'button'; tg.textContent = tr('pr_pick') + ' ▾'; tg.style.cssText = 'background:#546E7A; color:#fff; padding:4px 10px; font-size:12px; flex:none;';
+  head.appendChild(lab); head.appendChild(tg); card.appendChild(head);
+  const sub = document.createElement('div'); sub.style.cssText = 'display:none; margin:6px 0 0 24px; border-top:1px dashed #ccc; padding-top:6px;';
+  const ctl = document.createElement('div'); ctl.style.cssText = 'font-size:12px; margin-bottom:4px;';
+  const aAll = document.createElement('a'); aAll.href = 'javascript:void(0)'; aAll.textContent = tr('ac_perm_all');
+  const aNone = document.createElement('a'); aNone.href = 'javascript:void(0)'; aNone.textContent = tr('ac_perm_none');
+  ctl.appendChild(aAll); ctl.appendChild(document.createTextNode(' ｜ ')); ctl.appendChild(aNone); sub.appendChild(ctl);
+  it[1].forEach(function(r, ri) {
+    const sl = document.createElement('label'); sl.style.cssText = 'display:flex; gap:6px; align-items:center; font-size:13px; padding:2px 0; cursor:pointer; word-break:break-all;';
+    const sc = document.createElement('input'); sc.type = 'checkbox'; sc.className = 'pr-sub'; sc.dataset.idx = idx; sc.dataset.ri = ri; sc.checked = true;
+    sc.onchange = function() { prRefreshItem_(idx, card, txt); prUpdateCount_(); };
+    sl.appendChild(sc); sl.appendChild(document.createTextNode(tr('pr_sub_row', { wh: r[0] || '—', part: r[1] || '—', q: prFmt_(r[2]) })));
+    sub.appendChild(sl);
+  });
+  card.appendChild(sub);
+  const setAll = function(on) { sub.querySelectorAll('.pr-sub').forEach(function(s) { s.checked = on; }); if (on) cb.checked = true; prRefreshItem_(idx, card, txt); prUpdateCount_(); };
+  aAll.onclick = function() { setAll(true); }; aNone.onclick = function() { setAll(false); };
+  tg.onclick = function() { const open = sub.style.display === 'none'; sub.style.display = open ? 'block' : 'none'; tg.textContent = tr('pr_pick') + (open ? ' ▴' : ' ▾'); };
+  cb.onchange = function() { if (cb.checked && !sub.querySelector('.pr-sub:checked')) setAll(true); else prUpdateCount_(); };
+  prRefreshItem_(idx, card, txt);
+  return card;
+}
+// 更新這個棧板的說明文字：全部料號都印時顯示總數量；只印部分料號時，顯示「只印 N 行，總數量 X」
+function prRefreshItem_(idx, card, txt) {
+  const it = prState.pallets[idx];
+  const whs = []; it[1].forEach(function(r) { if (whs.indexOf(r[0]) < 0) whs.push(r[0]); });
+  let s = tr('pr_item_pallet', { p: it[0], wh: whs.join('/') || '—', n: it[1].length, q: prFmt_(it[2]) });
+  const chosen = Array.prototype.filter.call(card.querySelectorAll('.pr-sub'), function(c) { return c.checked; });
+  if (chosen.length !== it[1].length) {
+    let q = 0; chosen.forEach(function(c) { q += Number(it[1][Number(c.dataset.ri)][2]) || 0; });
+    s += '　→　' + tr('pr_item_partial', { n: chosen.length, q: prFmt_(snlR_(q)) });
+  }
+  txt.innerText = s;
+}
+function prSelectAll(on) {
+  document.querySelectorAll('#pr-list .pr-cb').forEach(function(c) { c.checked = on; });
+  if (on) document.querySelectorAll('#pr-list .pr-sub').forEach(function(s) { if (!s.closest('.lv-card').querySelector('.pr-sub:checked')) s.checked = true; });
+  prUpdateCount_();
+}
 function prSelected_() {
-  const items = prState.tab === 'pallet' ? prState.pallets : prState.cartons;
+  if (prState.tab === 'pallet') {
+    const out = [];
+    document.querySelectorAll('#pr-list .pr-cb:checked').forEach(function(c) {
+      const idx = Number(c.dataset.idx), it = prState.pallets[idx], keep = [];
+      document.querySelectorAll('#pr-list .pr-sub[data-idx="' + idx + '"]:checked').forEach(function(s) { keep.push(it[1][Number(s.dataset.ri)]); });
+      if (!keep.length) return;                                   // 一個料號都沒勾＝不印這個棧板
+      out.push([it[0], keep, snlR_(keep.reduce(function(s, r) { return s + (Number(r[2]) || 0); }, 0))]);
+    });
+    return out;
+  }
+  const items = prState.cartons;
   return Array.prototype.map.call(document.querySelectorAll('#pr-list .pr-cb:checked'), function(c) { return items[Number(c.dataset.idx)]; });
 }
 function prPageCount_(sel) {
@@ -7926,20 +8124,57 @@ function dlSave_(blob, name) {
   setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
 
+var dlAuth = null;      // 登入後的帳號密碼只放在這個頁面的記憶體裡，離開頁面或登出就清掉
 function goToDownloads() {
+  dlAuth = null;
   document.getElementById('dl-search').value = '';
+  document.getElementById('dl-content').style.display = 'none';
+  document.getElementById('dl-login').style.display = '';
+  document.getElementById('dl-pass').value = '';
+  document.getElementById('dl-login-msg').innerText = '';
+  let u = ''; try { u = localStorage.getItem('k01_leave_user') || ''; } catch (e) {}
+  document.getElementById('dl-user').value = u;
   showPage('page-downloads');
-  dlLoad_();
+  document.getElementById(u ? 'dl-pass' : 'dl-user').focus();
 }
-function dlLoad_() {
-  ['dl-list', 'dl-admin-list'].forEach(function(id) { const b = document.getElementById(id); b.innerHTML = ''; b.appendChild(apEl_('div', 'lv-card', tr('dl_loading'))); });
+function dlLogin() {
+  const u = document.getElementById('dl-user').value.trim(), p = document.getElementById('dl-pass').value.trim();
+  const msg = document.getElementById('dl-login-msg'), btn = document.getElementById('dl-login-btn');
+  if (!u || !p) { msg.innerText = tr('dl_need_login'); return; }
+  msg.innerText = ''; btn.disabled = true;
   google.script.run
     .withSuccessHandler(function(res) {
-      if (!res.success) { ['dl-list', 'dl-admin-list'].forEach(function(id) { const b = document.getElementById(id); b.innerHTML = ''; b.appendChild(apEl_('div', 'lv-card', res.msg || '')); }); return; }
+      btn.disabled = false;
+      if (!res.success) { msg.innerText = res.msg || tr('dl_fail'); return; }
+      try { localStorage.setItem('k01_leave_user', u); } catch (e) {}
+      dlAuth = { u: u, p: p };
+      dlState.files = res.files;
+      document.getElementById('dl-pass').value = '';
+      document.getElementById('dl-login').style.display = 'none';
+      document.getElementById('dl-content').style.display = 'block';
+      document.getElementById('dl-who').innerText = tr('dl_who', { u: u.toUpperCase() });
+      dlRender_();
+    })
+    .withFailureHandler(function(err) { btn.disabled = false; msg.innerText = err.message; })
+    .listDownloadFiles(u, p);
+}
+function dlLogout() {
+  dlAuth = null; dlState.files = [];
+  document.getElementById('dl-pass').value = '';
+  document.getElementById('dl-content').style.display = 'none';
+  document.getElementById('dl-login').style.display = '';
+  document.getElementById('dl-list').innerHTML = '';
+}
+// 執行者管理頁：用執行者的帳號密碼讀清單
+function dlLoadAdmin_() {
+  const b = document.getElementById('dl-admin-list'); b.innerHTML = ''; b.appendChild(apEl_('div', 'lv-card', tr('dl_loading')));
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res.success) { b.innerHTML = ''; b.appendChild(apEl_('div', 'lv-card', res.msg || '')); return; }
       dlState.files = res.files; dlRender_();
     })
-    .withFailureHandler(function(err) { ['dl-list', 'dl-admin-list'].forEach(function(id) { const b = document.getElementById(id); b.innerHTML = ''; b.appendChild(apEl_('div', 'lv-card', err.message)); }); })
-    .listDownloadFiles();
+    .withFailureHandler(function(err) { b.innerHTML = ''; b.appendChild(apEl_('div', 'lv-card', err.message)); })
+    .listDownloadFiles(currentExecutorUser, currentExecutorPass);
 }
 function dlCard_(f, admin) {
   const card = apEl_('div', 'lv-card');
@@ -7985,23 +8220,33 @@ function dlRender_() {
   if (!dlState.files.length) al.appendChild(apEl_('div', 'lv-card', tr('dl_none')));
   dlState.files.forEach(function(f) { al.appendChild(dlCard_(f, true)); });
 }
-async function dlDownload(f, btn) {
+function dlDownload(f, btn) {
+  const adminPage = currentPageId === 'page-executor-downloads';
+  const c = adminPage ? { u: currentExecutorUser, p: currentExecutorPass } : dlAuth;
+  if (!c) { alert(tr('dl_relogin')); dlLogout(); return; }
   const label = btn.textContent; btn.disabled = true; btn.textContent = tr('dl_loading');
-  try {
-    const r = await fetch(f.url);
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    dlSave_(await r.blob(), f.fileName);
-  } catch (e) {
-    window.open(f.url, '_blank');           // 瀏覽器不讓程式直接下載時，改成開新分頁
-  }
-  btn.disabled = false; btn.textContent = label;
+  const done = function() { btn.disabled = false; btn.textContent = label; };
+  google.script.run
+    .withSuccessHandler(async function(res) {
+      if (!res.success) { done(); alert(res.msg || tr('dl_fail')); return; }
+      try {
+        const r = await fetch(res.url);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        dlSave_(await r.blob(), res.fileName || f.fileName);
+      } catch (e) {
+        window.open(res.url, '_blank');           // 瀏覽器不讓程式直接下載時，改成開新分頁
+      }
+      done();
+    })
+    .withFailureHandler(function(err) { done(); alert(tr('dl_fail') + '：' + err.message); })
+    .getDownloadUrl(f.id, c.u, c.p);
 }
 /* ---------- 執行者：上傳／修改／刪除 ---------- */
 function goToDownloadAdmin() {
   showPage('page-executor-downloads');
   document.getElementById('dl-file').value = ''; document.getElementById('dl-title').value = ''; document.getElementById('dl-note').value = '';
   document.getElementById('dl-up-status').innerText = '';
-  dlLoad_();
+  dlLoadAdmin_();
 }
 function dlFileChosen(input) {
   const f = input.files && input.files[0];
@@ -8072,6 +8317,108 @@ function dlDelete(f) {
     .withSuccessHandler(function(res) { if (!res.success) { alert(res.msg || ''); return; } dlState.files = res.files; dlRender_(); })
     .withFailureHandler(function(err) { alert(err.message); })
     .adminDeleteDownloadFile(f.id, currentExecutorUser, currentExecutorPass);
+}
+
+/* ============================================================
+ * 指定序號工作區：上傳 SN，比對每個 SN 在哪個棧板、每個棧板各有幾個，可匯出 Excel
+ *  比對範圍：序號入庫倉（序號列表）＋庫存總表裡舊的序號資料；找不到的 SN 另外列出
+ * ============================================================ */
+var dsState = { sns: [], res: null };
+const DS_MAX = 10000;
+const DS_SHOW_MAX = 3000;
+function goToDesignatedLocate() {
+  dsState = { sns: [], res: null };
+  document.getElementById('ds-file').value = '';
+  document.getElementById('ds-preview').innerText = '';
+  document.getElementById('ds-report').innerHTML = '';
+  document.getElementById('ds-run').disabled = true;
+  document.getElementById('ds-export').style.display = 'none';
+  showPage('page-designated-locate');
+}
+async function dsFileChosen(input) {
+  const file = input.files && input.files[0];
+  const pv = document.getElementById('ds-preview');
+  dsState.sns = []; dsState.res = null; pv.innerText = '';
+  document.getElementById('ds-report').innerHTML = '';
+  document.getElementById('ds-run').disabled = true; document.getElementById('ds-export').style.display = 'none';
+  if (!file) return;
+  try {
+    pv.innerText = tr('parsing');
+    const buf = await readFileAsArrayBuffer(file);
+    const wb = XLSX.read(buf, { type: 'array' });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+    const cell = function(r) { const v = (r || [])[0]; return (v === undefined || v === null) ? '' : String(v).trim().toUpperCase(); };
+    let start = 0;
+    if (rows.length && (cell(rows[0]) === 'SN' || cell(rows[0]) === '序號')) start = 1;     // 第 1 列是標題就略過
+    const all = []; for (let i = start; i < rows.length; i++) { const s = cell(rows[i]); if (s) all.push(s); }
+    if (!all.length) throw new Error(tr('ds_err_empty'));
+    const uniq = Array.from(new Set(all));
+    if (uniq.length > DS_MAX) throw new Error(tr('ds_err_over', { max: DS_MAX, n: uniq.length }));
+    dsState.sns = uniq;
+    pv.innerText = tr('ds_pv', { n: all.length, u: uniq.length, dup: all.length - uniq.length });
+    document.getElementById('ds-run').disabled = false;
+  } catch (e) { pv.innerText = ''; input.value = ''; alert(e.message || String(e)); }
+}
+function dsRun() {
+  if (!dsState.sns.length) return;
+  const btn = document.getElementById('ds-run'), box = document.getElementById('ds-report');
+  btn.disabled = true; box.innerHTML = ''; box.appendChild(apEl_('div', 'lv-card', tr('snl_loading')));
+  google.script.run
+    .withSuccessHandler(function(res) {
+      btn.disabled = false;
+      if (!res.success) { box.innerHTML = ''; box.appendChild(apEl_('div', 'lv-card', res.msg || '')); return; }
+      dsState.res = res; dsRender_(res);
+      document.getElementById('ds-export').style.display = '';
+    })
+    .withFailureHandler(function(err) { btn.disabled = false; box.innerHTML = ''; box.appendChild(apEl_('div', 'lv-card', err.message)); })
+    .getSnLocations(dsState.sns);
+}
+function dsSrc_(s) { return tr(s === 'inv' ? 'ds_src_inv' : 'ds_src_sn'); }
+function dsPallets_(res) { return res.pallets.slice().sort(function(a, b) { return snlCmp_(a[0], b[0]); }); }
+function dsRows_(res) { return res.rows.slice().sort(function(a, b) { return snlCmp_(a[3], b[3]) || snlCmp_(a[1], b[1]) || snlCmp_(a[2], b[2]) || snlCmp_(a[0], b[0]); }); }
+function dsRender_(res) {
+  const box = document.getElementById('ds-report'); box.innerHTML = '';
+  const c = apEl_('div', 'lv-card', tr('ds_sum', { req: res.requested, found: res.found, miss: res.missing.length, pal: res.pallets.length })); c.style.fontWeight = 'bold'; box.appendChild(c);
+
+  box.appendChild(apEl_('div', 'snl-pallet', tr('ds_pallet_title')));
+  const pt = snlTable_([tr('snl_t_pallet'), tr('snl_h_wh'), tr('ds_th_cnt'), tr('ds_th_total')]);
+  let sum = 0;
+  dsPallets_(res).forEach(function(p) { snlRow_(pt.querySelector('tbody'), [p[0] || '—', p[3] || '—', p[1], p[2]]); sum += Number(p[1]); });
+  snlRow_(pt.querySelector('tbody'), [tr('snl_grand'), '', sum, ''], 'snl-grand');
+  const w1 = apEl_('div', ''); w1.style.cssText = 'max-height:40vh; overflow:auto;'; w1.appendChild(pt); box.appendChild(w1);
+
+  box.appendChild(apEl_('div', 'snl-pallet', tr('ds_detail_title', { n: res.rows.length })));
+  const dt = snlTable_(['SN', tr('snl_h_wh'), tr('snl_h_part'), tr('snl_t_pallet'), tr('snl_h_qty'), tr('snl_h_carton'), tr('ds_th_src')]);
+  const rows = dsRows_(res);
+  rows.slice(0, DS_SHOW_MAX).forEach(function(r) { snlRow_(dt.querySelector('tbody'), [r[0], r[1], r[2], r[3] || '—', snlR_(r[4]), r[5] || '', dsSrc_(r[6])]); });
+  const w2 = apEl_('div', ''); w2.style.cssText = 'max-height:50vh; overflow:auto;'; w2.appendChild(dt); box.appendChild(w2);
+  if (rows.length > DS_SHOW_MAX) box.appendChild(apEl_('div', 'snl-note', tr('snl_more', { n: DS_SHOW_MAX })));
+
+  if (res.missing.length) {
+    box.appendChild(apEl_('div', 'snl-pallet', tr('ds_missing_title', { n: res.missing.length }))).style.background = '#FFEBEE';
+    const m = apEl_('div', 'lv-card', res.missing.slice(0, 500).join('、') + (res.missing.length > 500 ? ' …' : '')); m.style.cssText = 'word-break:break-all; font-size:13px;';
+    box.appendChild(m);
+  }
+}
+function dsExport() {
+  const res = dsState.res; if (!res) return;
+  const p2 = function(n) { return String(n).padStart(2, '0'); }, d = new Date();
+  const a1 = [['SN', tr('snl_h_wh'), tr('snl_h_part'), tr('snl_t_pallet'), tr('snl_h_qty'), tr('snl_h_carton'), tr('ds_th_src')]];
+  dsRows_(res).forEach(function(r) { a1.push([r[0], r[1], r[2], r[3], snlR_(r[4]), r[5] || '', dsSrc_(r[6])]); });
+  res.missing.forEach(function(sn) { a1.push([sn, '', '', '', '', '', tr('ds_not_found')]); });
+  const a2 = [[tr('snl_t_pallet'), tr('snl_h_wh'), tr('ds_th_cnt'), tr('ds_th_total')]];
+  let sum = 0;
+  dsPallets_(res).forEach(function(p) { a2.push([p[0], p[3], Number(p[1]), Number(p[2])]); sum += Number(p[1]); });
+  a2.push([tr('snl_grand'), '', sum, '']);
+  const a3 = [['SN']]; res.missing.forEach(function(sn) { a3.push([sn]); });
+  const w1 = XLSX.utils.aoa_to_sheet(a1), w2 = XLSX.utils.aoa_to_sheet(a2), w3 = XLSX.utils.aoa_to_sheet(a3);
+  w1['!cols'] = [{ wch: 34 }, { wch: 12 }, { wch: 26 }, { wch: 14 }, { wch: 10 }, { wch: 14 }, { wch: 22 }]; w1['!autofilter'] = { ref: 'A1:G' + a1.length };
+  w2['!cols'] = [{ wch: 16 }, { wch: 16 }, { wch: 22 }, { wch: 18 }]; w3['!cols'] = [{ wch: 34 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, w1, tr('ds_sheet_detail'));
+  XLSX.utils.book_append_sheet(wb, w2, tr('ds_sheet_pallet'));
+  XLSX.utils.book_append_sheet(wb, w3, tr('ds_sheet_missing'));
+  XLSX.writeFile(wb, tr('ds_file_prefix') + '_' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '_' + p2(d.getHours()) + p2(d.getMinutes()) + '.xlsx');
 }
 
 /* ============================================================
@@ -9453,12 +9800,42 @@ function querySNData() {
   }).queryBySN(snVal);
 }
 
+function queryScope_() { const el = document.querySelector('input[name="query-scope"]:checked'); return el ? el.value : 'inventory'; }
+function queryScopeChange() {
+  const sn = queryScope_() === 'sn';
+  document.getElementById('inv-th-user').style.display = sn ? 'none' : '';
+  document.getElementById('inv-th-sn').style.display = sn ? '' : 'none';
+  clearInventoryQuery();
+}
+// 序號入庫倉：依 庫別＋料號＋棧板 累計（SN 筆數、片數）。數字是資料庫算好的全部資料
+function querySnInventoryData_(f) {
+  const summary = document.getElementById('inv-query-summary');
+  const area = document.getElementById('inv-query-result-area');
+  const tbody = document.querySelector('#inv-query-result-table tbody');
+  summary.innerText = tr('inv_searching_status');
+  area.style.display = 'block';
+  tbody.innerHTML = '';
+  google.script.run.withSuccessHandler(function(res) {
+    if (!res.success) { summary.innerText = res.msg || tr('inv_no_result'); return; }
+    const rows = (res.summary || []).slice().sort(function(a, b) { return snlCmp_(a[0], b[0]) || snlCmp_(a[1], b[1]) || snlCmp_(a[2], b[2]); });
+    if (!rows.length) {
+      summary.innerText = tr('inv_no_result');
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">${tr('inv_no_result_row')}</td></tr>`;
+      return;
+    }
+    summary.innerText = tr('inv_result_summary_sn', { n: rows.length, sn: res.total, qty: snlR_(res.qty) });
+    rows.slice(0, 2000).forEach(function(r) { snlRow_(tbody, [r[1], r[2], snlR_(r[4]), r[0], r[3]]); });   // 庫別、料號、片數、棧板號、SN 筆數
+    if (rows.length > 2000) summary.innerText += '　' + tr('snl_more', { n: 2000 });
+  }).withFailureHandler(function(err) { summary.innerText = err.message; }).getSnList({ pallet: f.pallet, warehouse: f.warehouse, partNo: f.partNo }, 1);
+}
+
 function queryInventoryData() {
   const queryParams = {
     warehouse: document.getElementById('query-warehouse').value.trim().toUpperCase(),
     pallet: document.getElementById('query-pallet').value.trim().toUpperCase(),
     partNo: document.getElementById('query-partno').value.trim().toUpperCase()
   };
+  if (queryScope_() === 'sn') { querySnInventoryData_(queryParams); return; }
 
   const summary = document.getElementById('inv-query-summary');
   const area = document.getElementById('inv-query-result-area');
@@ -9870,6 +10247,16 @@ function renderPalletRows_(tbodySelector, list) {
   });
 }
 
+var currentRenameScope = 'inventory';
+function renameScope_() { const el = document.querySelector('input[name="rename-scope"]:checked'); return el ? el.value : 'inventory'; }
+// 切換「料號入庫倉／序號入庫倉」：清掉已查詢的內容，序號入庫倉不需要選「清空／合併」
+function renameScopeChange() {
+  currentRenameOldPallet = ''; currentRenameOldRows = []; currentRenameNewRows = [];
+  document.getElementById('rename-old-result-area').style.display = 'none';
+  document.getElementById('rename-new-pallet').value = '';
+  const modeBox = document.querySelector('input[name="rename-mode"]'); 
+  if (modeBox) modeBox.closest('div').style.display = renameScope_() === 'sn' ? 'none' : 'block';
+}
 function searchRenamePallet() {
   const pallet = document.getElementById('rename-old-pallet').value.trim().toUpperCase();
   if (!pallet) {
@@ -9888,10 +10275,10 @@ function searchRenamePallet() {
     }
     currentRenameOldRows = res.list;
     currentRenameOldPallet = pallet;
-    document.getElementById('rename-old-summary').innerText = tr('pallet_summary', { qty: res.totalQty, n: res.list.length }) + (res.snCount > 0 ? '　' + tr('rename_sn_note', { n: res.snCount }) : '');
+    document.getElementById('rename-old-summary').innerText = tr('pallet_summary', { qty: res.totalQty, n: res.list.length }) + ((renameScope_() !== 'sn' && res.snCount > 0) ? '　' + tr('rename_sn_note', { n: res.snCount }) : '');
     renderPalletRows_('#rename-old-table tbody', res.list);
     area.style.display = 'block';
-  }).getPalletInfo(pallet);
+  })[renameScope_() === 'sn' ? 'getSnPalletInfo' : 'getPalletInfo'](pallet);
 }
 
 function renderRenameConfirmPage_(res) {
@@ -9935,6 +10322,7 @@ function previewRenamePallet() {
   }
   const modeInput = document.querySelector('input[name="rename-mode"]:checked');
   const mode = modeInput ? modeInput.value : 'move';
+  const scope = renameScope_();
 
   google.script.run.withSuccessHandler(function(res) {
     if (!res.success) {
@@ -9946,11 +10334,13 @@ function previewRenamePallet() {
     currentRenameMode = res.mode;
     currentRenameOldRows = res.oldRows;
     currentRenameNewRows = res.newRows;
+    currentRenameScope = scope;
     renderRenameConfirmPage_(res);
+    document.getElementById('rename-confirm-summary').innerText += '　【' + tr(scope === 'sn' ? 'scope_sn' : 'scope_inv') + '】';
     showPage('page-rename-confirm');
   }).withFailureHandler(function(err) {
     alert(tr('sys_err_prefix') + err.message);
-  }).previewPalletRename(currentRenameOldPallet, newPallet, mode);
+  })[scope === 'sn' ? 'previewSnPalletRename' : 'previewPalletRename'](currentRenameOldPallet, newPallet, mode);
 }
 
 function submitRenamePallet() {
@@ -9973,6 +10363,7 @@ function submitRenamePallet() {
     mode: currentRenameMode,
     oldRows: currentRenameOldRows,
     newRows: currentRenameNewRows,
+    scope: currentRenameScope,
     username: username,
     password: password
   };
@@ -9984,7 +10375,7 @@ function submitRenamePallet() {
       alert(tr('err_prefix') + res.msg);
       return;
     }
-    document.getElementById('success-msg').innerText = tr('success_rename_pallet', {
+    document.getElementById('success-msg').innerText = tr(currentRenameScope === 'sn' ? 'success_rename_pallet_sn' : 'success_rename_pallet', {
       user: res.username, old: res.oldPallet, new: res.newPallet, n: res.movedCount, qty: res.movedQty
     });
     showPage('page-success');
@@ -9997,7 +10388,7 @@ function submitRenamePallet() {
   };
 
   google.script.run.withSuccessHandler(handleResult).withFailureHandler(handleFailure)
-    .commitPalletRename(payload);
+    [currentRenameScope === 'sn' ? 'commitSnPalletRename' : 'commitPalletRename'](payload);
 }
 </script>
 </body>
