@@ -1653,8 +1653,14 @@ function bgSlotCount_() {
 <!-- 快速移入：刷棧板號 → 連續刷 SN → 結束時問要不要輸入箱號 → 入庫 -->
 <div id="page-quick-in" class="page" style="margin-top:30px;">
   <h3 style="text-align:center;" data-i18n="qi_title">⬇ 移入</h3>
-  <p class="snl-note" data-i18n="qi_note">先刷棧板號，再連續刷 SN。不需要輸入料號、庫別（SN 已經在「全庫存比對資料庫」裡的，會自動帶入倉別、料號）。要換棧板，直接再刷新的棧板號就可以。</p>
+  <p id="qi-note" class="snl-note" data-i18n="qi_note">先刷棧板號，再連續刷 SN。不需要輸入料號、庫別（SN 已經在「全庫存比對資料庫」裡的，會自動帶入倉別、料號）。要換棧板，直接再刷新的棧板號就可以。</p>
   <div style="max-width:720px; margin:0 auto;">
+    <div style="margin-bottom:8px;">
+      <label style="margin-right:16px; font-weight:bold;"><input type="radio" name="qi-mode" value="sn" checked onchange="qiModeChange()"> <span data-i18n="qi_mode_sn">一般（序號）</span></label>
+      <label style="font-weight:bold;"><input type="radio" name="qi-mode" value="raw" onchange="qiModeChange()"> <span data-i18n="qi_mode_raw">原料</span></label>
+    </div>
+    <div id="qi-wh-row" class="dv-row" style="display:none;"><label data-i18n="snl_warehouse">倉別</label>
+      <input id="qi-wh" autocomplete="off" oninput="this.value=this.value.toUpperCase()" data-i18n-ph="qi_wh_ph" placeholder="原料移入一定要輸入倉別"></div>
     <div class="dv-row"><label data-i18n="snl_pallet">棧板號</label>
       <input id="qi-pallet" autocomplete="off" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter'){event.preventDefault();qiPalletSet_();}">
       <button type="button" class="btn-cam-inline" onclick="openCameraModal('qi-pallet')" data-i18n="btn_camera">📷 相機</button>
@@ -1694,7 +1700,7 @@ function bgSlotCount_() {
 <!-- 快速發料：連續刷 SN → 發料 -->
 <div id="page-quick-out" class="page" style="margin-top:30px;">
   <h3 style="text-align:center;" data-i18n="qo_title">⬆ 發料</h3>
-  <p class="snl-note" data-i18n="qo_note">連續刷 SN，刷完按「發料」。不需要輸入料號、庫別、棧板；序號入庫倉和庫存總表裡舊的序號都會處理。</p>
+  <p id="qo-note" class="snl-note" data-i18n="qo_note">連續刷 SN，刷完按「發料」。不需要輸入料號、庫別、棧板；序號入庫倉和庫存總表裡舊的序號都會處理。</p>
   <div style="max-width:720px; margin:0 auto;">
     <div class="dv-row"><label>SN</label>
       <input id="qo-sn" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();qoScanSubmit_();}">
@@ -2703,6 +2709,18 @@ const I18N = {
     qi_title: "⬇ 移入",
     qi_note: "先刷棧板號，再連續刷 SN。不需要輸入料號、庫別（SN 已經在「全庫存比對資料庫」裡的，會自動帶入倉別、料號）。要換棧板，直接再刷新的棧板號就可以。",
     qi_set: "確定",
+    qi_mode_sn: "一般（序號）",
+    qi_mode_raw: "原料",
+    qi_wh_ph: "原料移入一定要輸入倉別",
+    qi_note_raw: "原料移入：先輸入倉別，再刷棧板號，然後連續刷原料條碼。料號依「原料料號規則」從條碼自動抓出，數量就是條碼第 3 段，系統刷到多少就是多少，不能修改。要換棧板，直接再刷新的棧板號。",
+    qi_need_wh: "原料移入一定要先輸入倉別！",
+    qi_bad_code: "條碼格式不符，沒有加入：{sn}（要有 3 段，第 3 段是大於 0 的數量）",
+    qi_mode_switch: "切換類型會清空目前刷的清單，確定要切換嗎？",
+    qi_count_raw: "已刷 {n} 筆原料，數量合計 {q}，共 {p} 個棧板",
+    qi_group_raw: "棧板 {p}（{n} 筆，數量 {q}）",
+    qi_raw_line: "{wh}　{part}　數量 {q}",
+    qi_confirm_raw: "確定要將 {n} 筆原料（數量合計 {q}，{p} 個棧板）入庫嗎？",
+    qi_success_raw: "【操作者: {user}】\n完成原料入庫！共 {n} 筆，數量合計 {q}，{p} 個棧板。",
     qi_cur: "目前棧板：{p}",
     qi_count: "已刷 {n} 筆 SN，共 {p} 個棧板",
     qi_empty: "還沒有刷入任何 SN",
@@ -2722,8 +2740,9 @@ const I18N = {
     qi_success: "【操作者: {user}】\n完成入庫！共 {n} 筆 SN，{p} 個棧板。",
     qi_filled: "其中 {n} 筆已依「全庫存比對資料庫」自動帶入倉別、料號。",
     qo_title: "⬆ 發料",
-    qo_note: "連續刷 SN，刷完按「發料」。不需要輸入料號、庫別、棧板；序號入庫倉和庫存總表裡舊的序號都會處理。",
+    qo_note: "連續刷 SN，刷完按「發料」。不需要輸入料號、庫別、棧板；序號入庫倉和庫存總表裡舊的序號都會處理。原料的長條碼也直接刷（整串條碼就是 SN）。",
     qo_count: "已刷 {n} 筆 SN",
+    qo_count_raw: "（其中原料 {n} 筆，數量合計 {q}）",
     qo_dup: "SN {sn} 已經刷過了，沒有重複加入。",
     qo_commit: "✅ 發料",
     qo_confirm: "確定要將 {n} 筆 SN 發料（從庫存移除）嗎？",
@@ -3595,6 +3614,18 @@ const I18N = {
     qi_title: "⬇ Move in",
     qi_note: "Scan the pallet no. first, then scan SNs one after another. No part number or warehouse is needed (SNs already in the full inventory reference database get their warehouse and part no. filled in automatically). To switch pallets, just scan the new pallet no.",
     qi_set: "OK",
+    qi_mode_sn: "General (serial)",
+    qi_mode_raw: "Raw material",
+    qi_wh_ph: "Warehouse is required for raw material move-in",
+    qi_note_raw: "Raw material move-in: enter the warehouse first, scan the pallet no., then scan raw material barcodes one after another. The part no. is taken from the barcode by the raw material part no. rules and the quantity is segment 3 of the barcode: whatever is read is what is stored, and it cannot be edited. To switch pallets, scan the new pallet no.",
+    qi_need_wh: "Enter the warehouse first for raw material move-in!",
+    qi_bad_code: "Barcode format does not match, not added: {sn} (needs 3 segments; segment 3 must be a quantity > 0)",
+    qi_mode_switch: "Switching the type clears the current list. Continue?",
+    qi_count_raw: "{n} raw material row(s) scanned, total quantity {q}, {p} pallet(s)",
+    qi_group_raw: "Pallet {p} ({n} rows, qty {q})",
+    qi_raw_line: "{wh}  {part}  Qty {q}",
+    qi_confirm_raw: "Move in {n} raw material rows (total quantity {q}, {p} pallet(s))?",
+    qi_success_raw: "[Operator: {user}]\nRaw material move-in complete! {n} row(s), total quantity {q}, {p} pallet(s).",
     qi_cur: "Current pallet: {p}",
     qi_count: "{n} SN(s) scanned on {p} pallet(s)",
     qi_empty: "No SN scanned yet",
@@ -3614,8 +3645,9 @@ const I18N = {
     qi_success: "[Operator: {user}]\nMove-in complete! {n} SN(s), {p} pallet(s).",
     qi_filled: "{n} of them got their warehouse and part no. filled in from the full inventory reference database.",
     qo_title: "⬆ Dispatch",
-    qo_note: "Scan SNs one after another, then press Dispatch. No part number, warehouse or pallet needed; the serial warehouse and the old serial data in the inventory table are both handled.",
+    qo_note: "Scan SNs one after another, then press Dispatch. No part number, warehouse or pallet needed; the serial warehouse and the old serial data in the inventory table are both handled. Raw material barcodes can be scanned directly too (the whole barcode is the SN).",
     qo_count: "{n} SN(s) scanned",
+    qo_count_raw: "(raw material: {n} rows, total quantity {q})",
     qo_dup: "SN {sn} was already scanned and not added again.",
     qo_commit: "✅ Dispatch",
     qo_confirm: "Dispatch {n} SN(s) (remove from stock)?",
@@ -8585,17 +8617,43 @@ var qiState = { pallet: '', items: [] };
 var qoState = { items: [] };
 function goToQuick() { showPage('page-quick'); }
 
-/* ---------- 移入 ---------- */
+/* ---------- 移入（一般序號／原料） ---------- */
+var qiState = { pallet: '', items: [], mode: 'sn' };
+function qiMode_() { const el = document.querySelector('input[name="qi-mode"]:checked'); return el ? el.value : 'sn'; }
+function rawLoadRules_() {      // 原料料號規則（共用設定）：先用上次存在這台裝置的，再向後端讀最新的
+  try { rawState.rules = localStorage.getItem('k01_raw_rules') || rawState.rules; } catch (e) {}
+  google.script.run.withSuccessHandler(function(res) {
+    if (res && res.success) { rawState.rules = res.rules; try { localStorage.setItem('k01_raw_rules', res.rules); } catch (e) {} }
+  }).getRawRules();
+}
 function goToQuickIn() {
-  qiState = { pallet: '', items: [] };
+  qiState = { pallet: '', items: [], mode: 'sn' };
+  document.querySelector('input[name="qi-mode"][value="sn"]').checked = true;
   ['qi-pallet', 'qi-sn', 'qi-pass'].forEach(function(id) { document.getElementById(id).value = ''; });
-  let u = ''; try { u = localStorage.getItem('k01_leave_user') || ''; } catch (e) {}
+  let u = '', wh = ''; try { u = localStorage.getItem('k01_leave_user') || ''; wh = localStorage.getItem('k01_raw_wh') || ''; } catch (e) {}
   document.getElementById('qi-user').value = u;
+  document.getElementById('qi-wh').value = wh;
   document.getElementById('qi-finish').style.display = 'none';
   document.querySelector('input[name="qi-yn"][value="no"]').checked = true;
-  qiMsg_(''); qiRender_();
+  qiMsg_(''); qiModeUi_(); qiRender_();
+  rawLoadRules_();
   showPage('page-quick-in');
   document.getElementById('qi-pallet').focus();
+}
+function qiModeUi_() {
+  const raw = qiState.mode === 'raw';
+  document.getElementById('qi-wh-row').style.display = raw ? 'flex' : 'none';
+  document.getElementById('qi-note').innerText = tr(raw ? 'qi_note_raw' : 'qi_note');
+}
+function qiModeChange() {
+  const m = qiMode_();
+  if (qiState.items.length && !confirm(tr('qi_mode_switch'))) {        // 清單裡已經有東西：切換會清空，先確認
+    document.querySelector('input[name="qi-mode"][value="' + qiState.mode + '"]').checked = true; return;
+  }
+  qiState.items = []; qiState.mode = m;
+  document.getElementById('qi-finish').style.display = 'none';
+  qiMsg_(''); qiModeUi_(); qiRender_();
+  document.getElementById(qiState.pallet ? 'qi-sn' : 'qi-pallet').focus();
 }
 function qiMsg_(t) { document.getElementById('qi-msg').innerText = t || ''; }
 function qiPalletSet_() {
@@ -8606,33 +8664,59 @@ function qiPalletSet_() {
   document.getElementById('qi-sn').focus();
 }
 function qiScanSubmit_() {
-  const el = document.getElementById('qi-sn'), sn = el.value.trim().toUpperCase();
+  const el = document.getElementById('qi-sn'), rawText = el.value.trim(), sn = rawText.toUpperCase();
   el.value = '';
   if (!sn) return;
   if (!qiState.pallet) { qiMsg_(tr('qi_need_pallet')); document.getElementById('qi-pallet').focus(); return; }
   const ex = qiState.items.filter(function(x) { return x.sn === sn; })[0];
   if (ex) { qiMsg_(tr('qi_dup', { sn: sn, p: ex.pallet })); el.focus(); return; }
-  qiState.items.push({ pallet: qiState.pallet, sn: sn });
+  const item = { pallet: qiState.pallet, sn: sn, wh: '', part: '', qty: 1 };
+  if (qiState.mode === 'raw') {
+    // 原料：倉別要自己輸入；料號依「原料料號規則」從條碼抓出來；數量就是條碼第 3 段，不能改
+    const wh = document.getElementById('qi-wh').value.trim().toUpperCase();
+    if (!wh) { qiMsg_(tr('qi_need_wh')); document.getElementById('qi-wh').focus(); return; }
+    try { localStorage.setItem('k01_raw_wh', wh); } catch (e) {}
+    const pr = rawParseCode_(rawText, rawState.rules);
+    if (!pr.ok || !pr.part || !(Number(pr.qty) > 0)) { qiMsg_(tr('qi_bad_code', { sn: sn.length > 40 ? sn.slice(0, 40) + '…' : sn })); el.focus(); return; }
+    item.wh = wh; item.part = pr.part.toUpperCase(); item.qty = Number(pr.qty);
+  }
+  qiState.items.push(item);
   qiMsg_(''); qiRender_(); el.focus();
 }
 function qiGroups_() {
   const order = [], map = {};
-  qiState.items.forEach(function(x) { if (!map[x.pallet]) { map[x.pallet] = []; order.push(x.pallet); } map[x.pallet].push(x.sn); });
-  return order.map(function(p) { return { pallet: p, sns: map[p] }; });
+  qiState.items.forEach(function(x) { if (!map[x.pallet]) { map[x.pallet] = []; order.push(x.pallet); } map[x.pallet].push(x); });
+  return order.map(function(p) { return { pallet: p, items: map[p], sns: map[p].map(function(x) { return x.sn; }) }; });
 }
+function qiTotalQty_() { return rawFix_(qiState.items.reduce(function(s, x) { return s + (Number(x.qty) || 0); }, 0)); }
 function qiRender_() {
+  const raw = qiState.mode === 'raw';
   const cur = document.getElementById('qi-cur');
   cur.style.display = qiState.pallet ? 'block' : 'none';
   cur.innerText = qiState.pallet ? tr('qi_cur', { p: qiState.pallet }) : '';
-  document.getElementById('qi-count').innerText = tr('qi_count', { n: qiState.items.length, p: qiGroups_().length });
+  document.getElementById('qi-count').innerText = raw ? tr('qi_count_raw', { n: qiState.items.length, q: qiTotalQty_(), p: qiGroups_().length })
+                                                      : tr('qi_count', { n: qiState.items.length, p: qiGroups_().length });
   const box = document.getElementById('qi-list'); box.innerHTML = '';
   if (!qiState.items.length) { box.appendChild(apEl_('div', 'lv-card', tr('qi_empty'))); return; }
   qiGroups_().forEach(function(g) {
-    box.appendChild(apEl_('div', 'snl-pallet', tr('qi_group', { p: g.pallet, n: g.sns.length })));
+    const gq = rawFix_(g.items.reduce(function(s, x) { return s + (Number(x.qty) || 0); }, 0));
+    box.appendChild(apEl_('div', 'snl-pallet', raw ? tr('qi_group_raw', { p: g.pallet, n: g.items.length, q: gq }) : tr('qi_group', { p: g.pallet, n: g.items.length })));
+    if (raw) {
+      g.items.slice().reverse().slice(0, 100).forEach(function(x) {
+        const row = apEl_('div', 'lv-card'); row.style.cssText = 'display:flex; gap:8px; align-items:center; margin:3px 0; padding:4px 8px;';
+        const mid = apEl_('div', ''); mid.style.cssText = 'flex:1; min-width:0;';
+        mid.appendChild(apEl_('b', '', tr('qi_raw_line', { wh: x.wh, part: x.part, q: x.qty })));
+        const code = apEl_('div', '', x.sn); code.style.cssText = 'font-size:11px; color:#555; word-break:break-all;'; mid.appendChild(code);
+        const rm = document.createElement('button'); rm.textContent = '✕'; rm.title = tr('rw_remove'); rm.style.cssText = 'background:#B71C1C; color:#fff; padding:2px 10px; font-size:13px;';
+        rm.onclick = function() { qiState.items = qiState.items.filter(function(y) { return y !== x; }); qiRender_(); };
+        row.appendChild(mid); row.appendChild(rm); box.appendChild(row);
+      });
+      if (g.items.length > 100) box.appendChild(apEl_('div', 'snl-note', tr('qi_more', { n: 100 })));
+      return;
+    }
     const wrap = apEl_('div', ''); wrap.style.cssText = 'display:flex; flex-wrap:wrap; gap:4px; margin:4px 0;';
     g.sns.slice().reverse().slice(0, 300).forEach(function(sn) {
-      const chip = apEl_('span', 'ac-chip', sn); chip.style.cssText = 'cursor:pointer; font-size:12px; padding:2px 8px; word-break:break-all;';
-      chip.title = tr('rw_remove'); chip.innerText = sn + ' ✕';
+      const chip = apEl_('span', 'ac-chip', sn + ' ✕'); chip.style.cssText = 'cursor:pointer; font-size:12px; padding:2px 8px; word-break:break-all;'; chip.title = tr('rw_remove');
       chip.onclick = function() { qiState.items = qiState.items.filter(function(x) { return x.sn !== sn; }); qiRender_(); };
       wrap.appendChild(chip);
     });
@@ -8661,14 +8745,14 @@ function qiYn() {
   box.innerHTML = '';
   qiGroups_().forEach(function(g) {
     const row = apEl_('div', 'dv-row');
-    row.appendChild(apEl_('label', '', tr('qi_carton_of', { p: g.pallet, n: g.sns.length })));
+    row.appendChild(apEl_('label', '', tr('qi_carton_of', { p: g.pallet, n: g.items.length })));
     const inp = document.createElement('input'); inp.dataset.p = g.pallet; inp.maxLength = 30; inp.autocomplete = 'off';
     inp.value = old[g.pallet] || ''; inp.oninput = function() { inp.value = inp.value.toUpperCase(); };
     row.appendChild(inp); box.appendChild(row);
   });
 }
 function qiCommit() {
-  const items = qiState.items;
+  const items = qiState.items, raw = qiState.mode === 'raw';
   if (!items.length) { alert(tr('qi_empty_submit')); return; }
   const u = document.getElementById('qi-user').value.trim(), p = document.getElementById('qi-pass').value.trim();
   if (!u || !p) { alert(tr('lv_need_login')); return; }
@@ -8676,17 +8760,19 @@ function qiCommit() {
   if (document.querySelector('input[name="qi-yn"]:checked').value === 'yes') {
     document.querySelectorAll('#qi-cartons input').forEach(function(i) { cartons[i.dataset.p] = i.value.trim().toUpperCase(); });
   }
-  if (!confirm(tr('qi_confirm', { n: items.length, p: qiGroups_().length }))) return;
+  if (!confirm(raw ? tr('qi_confirm_raw', { n: items.length, q: qiTotalQty_(), p: qiGroups_().length }) : tr('qi_confirm', { n: items.length, p: qiGroups_().length }))) return;
   const payload = { mode: 'in', username: u, password: p,
-    rows: items.map(function(x) { return { sn: x.sn, warehouse: '', partNo: '', qty: 1, pallet: x.pallet, carton: cartons[x.pallet] || '' }; }) };
+    rows: items.map(function(x) { return { sn: x.sn, warehouse: x.wh, partNo: x.part, qty: x.qty, pallet: x.pallet, carton: cartons[x.pallet] || '' }; }) };
+  const qtyDone = qiTotalQty_();
   google.script.run
     .withSuccessHandler(function(res) {
       if (!res.success) { alert(res.msg || tr('rw_submit_fail')); return; }
       try { localStorage.setItem('k01_leave_user', u); } catch (e) {}
-      document.getElementById('success-msg').innerText = tr('qi_success', { user: res.username, n: res.count, p: qiGroups_().length }) +
+      document.getElementById('success-msg').innerText = (raw ? tr('qi_success_raw', { user: res.username, n: res.count, q: qtyDone, p: qiGroups_().length })
+                                                               : tr('qi_success', { user: res.username, n: res.count, p: qiGroups_().length })) +
         (res.filledCount > 0 ? '\n' + tr('qi_filled', { n: res.filledCount }) : '');
       snDupNote_(res);
-      qiState = { pallet: '', items: [] }; document.getElementById('qi-pass').value = '';
+      qiState = { pallet: '', items: [], mode: qiState.mode }; document.getElementById('qi-pass').value = '';
       showPage('page-success');
     })
     .withFailureHandler(function(err) { alert(tr('rw_submit_fail') + '：' + err.message); })
@@ -8700,6 +8786,7 @@ function goToQuickOut() {
   let u = ''; try { u = localStorage.getItem('k01_leave_user') || ''; } catch (e) {}
   document.getElementById('qo-user').value = u;
   document.getElementById('qo-msg').innerText = ''; qoRender_();
+  rawLoadRules_();
   showPage('page-quick-out');
   document.getElementById('qo-sn').focus();
 }
@@ -8711,13 +8798,21 @@ function qoScanSubmit_() {
   qoState.items.push(sn);
   document.getElementById('qo-msg').innerText = ''; qoRender_(); el.focus();
 }
+function qoInfo_(sn) {      // 原料長條碼：依規則顯示料號與數量（只給確認用）
+  if (sn.indexOf('|') < 0) return null;
+  const pr = rawParseCode_(sn, rawState.rules);
+  return (pr.ok && pr.part) ? { part: pr.part.toUpperCase(), qty: Number(pr.qty) } : null;
+}
 function qoRender_() {
-  document.getElementById('qo-count').innerText = tr('qo_count', { n: qoState.items.length });
+  let rawQ = 0, rawN = 0;
+  qoState.items.forEach(function(sn) { const i = qoInfo_(sn); if (i) { rawQ += i.qty; rawN++; } });
+  document.getElementById('qo-count').innerText = tr('qo_count', { n: qoState.items.length }) + (rawN ? '　' + tr('qo_count_raw', { n: rawN, q: rawFix_(rawQ) }) : '');
   const box = document.getElementById('qo-list'); box.innerHTML = '';
   if (!qoState.items.length) { box.appendChild(apEl_('div', 'lv-card', tr('qi_empty'))); return; }
   const wrap = apEl_('div', ''); wrap.style.cssText = 'display:flex; flex-wrap:wrap; gap:4px; margin:4px 0;';
   qoState.items.slice().reverse().slice(0, 300).forEach(function(sn) {
-    const chip = apEl_('span', 'ac-chip', sn + ' ✕'); chip.style.cssText = 'cursor:pointer; font-size:12px; padding:2px 8px; word-break:break-all;'; chip.title = tr('rw_remove');
+    const info = qoInfo_(sn);
+    const chip = apEl_('span', 'ac-chip', (info ? info.part + ' ×' + info.qty + '　' : '') + sn + ' ✕'); chip.style.cssText = 'cursor:pointer; font-size:12px; padding:2px 8px; word-break:break-all;'; chip.title = tr('rw_remove');
     chip.onclick = function() { qoState.items = qoState.items.filter(function(x) { return x !== sn; }); qoRender_(); };
     wrap.appendChild(chip);
   });
