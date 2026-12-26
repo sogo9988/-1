@@ -2853,8 +2853,8 @@ function bgSlotCount_() {
       <div id="pr-remark-wrap" class="dv-row"><label data-i18n="pr_remark">備註</label><input id="pr-remark" maxlength="30" data-i18n-ph="pr_remark_ph" placeholder="（選填）印在計算程序的右上角"></div>
       <div id="pr-opt-pallet-wrap"><label style="font-size:13px;"><input type="checkbox" id="pr-opt-pallet" checked> <span data-i18n="pr_opt_pallet">小單上同時印出棧板號</span></label></div>
       <div id="pr-opt-qr-wrap" style="margin-top:4px;">
-        <label style="font-size:13px; display:block;"><input type="checkbox" id="pr-opt-qr" checked onchange="prUpdateCount_()"> <span data-i18n="pr_opt_qr">印 QR Code（該箱每個 SN 一個，上方印末 4 碼，最多 6 個）</span></label>
-        <label style="font-size:13px; display:block; margin-top:2px;"><input type="checkbox" id="pr-opt-box" checked> <span data-i18n="pr_opt_box">印空格（每個 QR Code 下面一格，可以手寫）</span></label>
+        <label style="font-size:13px; display:block;"><input type="checkbox" id="pr-opt-qr" checked onchange="prQrOptChange(); prUpdateCount_()"> <span data-i18n="pr_opt_qr">印 QR Code（該箱每個 SN 一個，上方印末 4 碼，最多 6 個）</span></label>
+        <label id="pr-opt-box-lab" style="font-size:13px; display:block; margin-top:2px;"><input type="checkbox" id="pr-opt-box" checked> <span data-i18n="pr_opt_box">印空格（接在每個 QR Code 下面，一格一個，可以手寫；要先勾 QR Code）</span></label>
       </div>
     </div>
     <div style="margin:10px 0;"><button class="btn-std" style="background:#2E7D32; color:white; font-size:18px;" onclick="prPrint()" data-i18n="pr_print">🖨️ 預覽／列印</button></div>
@@ -4140,7 +4140,7 @@ const I18N = {
     pr_opt_sn: "棧板上「序號列表」的資料也一起統計（取消勾選＝只統計庫存總表）",
     pr_opt_pallet: "小單上同時印出棧板號",
     pr_opt_qr: "印 QR Code（該箱每個 SN 一個，上方印末 4 碼，最多 6 個）",
-    pr_opt_box: "印空格（每個 QR Code 下面一格，可以手寫）",
+    pr_opt_box: "印空格（接在每個 QR Code 下面，一格一個，可以手寫；要先勾 QR Code）",
     pr_qr_more: "（其中 {n} 箱的 SN 超過 {max} 個，只會印前 {max} 個 QR Code）",
     pr_qr_more_confirm: "有 {n} 箱的 SN 超過 {max} 個，每一小張只會印前 {max} 個 QR Code。要繼續嗎？",
     pr_select_all: "全選",
@@ -5070,7 +5070,7 @@ const I18N = {
     pr_opt_sn: "Also count the serial list data on the pallet (unchecked = inventory table only)",
     pr_opt_pallet: "Also print the pallet no. on each small sheet",
     pr_opt_qr: "Print QR codes (one per SN in the carton, last 4 characters above, up to 6)",
-    pr_opt_box: "Print blank boxes (one under each QR code, for handwriting)",
+    pr_opt_box: "Print blank boxes (under each QR code, one each, for handwriting; needs QR codes ticked)",
     pr_qr_more: "({n} carton(s) have more than {max} SNs; only the first {max} QR codes are printed)",
     pr_qr_more_confirm: "{n} carton(s) have more than {max} SNs; only the first {max} QR codes are printed on each small sheet. Continue?",
     pr_select_all: "Select all",
@@ -9364,10 +9364,9 @@ function prFit_(txt, base) { const n = String(txt).length; return n > 26 ? base 
 const PR_QR_MAX = 6;       // 一小張最多印幾個 QR Code
 // 箱單有 QR Code／空格時，計算程序框縮短，下面留位置給 QR Code 與空格（位置依你給的範例圖）
 function prLayout_(o) {
-  if (o.type !== 'carton' || !(o.qr || o.box)) return { fh: 330, ft: 520 };
-  if (o.qr && o.box) return { fh: 244, ft: 428, labelY: 471, qrTop: 481, boxTop: 541 };   // 兩個都要
-  if (o.qr) return { fh: 258, ft: 442, labelY: 498, qrTop: 509 };                         // 只要 QR Code
-  return { fh: 270, ft: 454, labelY: 497, boxTop: 508 };                                  // 只要空格
+  if (o.type !== 'carton' || !o.qr) return { fh: 330, ft: 520 };                          // 沒有 QR Code：原本的樣式，不預留空位
+  if (o.box) return { fh: 244, ft: 428, labelY: 471, qrTop: 481, boxTop: 541 };           // QR Code ＋ 空格
+  return { fh: 258, ft: 442, labelY: 498, qrTop: 509 };                                   // 只有 QR Code
 }
 // QR Code（SVG）：內容就是 SN 全部文字；四周留 2 格白邊
 function prQrSvg_(text) {
@@ -9418,12 +9417,12 @@ function prSlipHtml_(o) {
     if (o.cartonNo) h += '<div class="ab fm2" style="' + prP_(30, 340, 330, 30) + fs(0.04) + '">箱號：' + prEsc_(o.cartonNo) + (o.pallet ? '　棧板：' + prEsc_(o.pallet) : '') + '</div>';
   }
   // QR Code 與空格（箱單）：該箱每個 SN 一個，最多 6 個；上方印 SN 末 4 碼，下面可以跟一格空格
-  if (o.type === 'carton' && (o.qr || o.box)) {
+  if (o.type === 'carton' && o.qr) {
     const sns = (o.sns || []).slice(0, PR_QR_MAX);
     sns.forEach(function(sn, i) {
       const cx = 22 + 61 * i + 30.5;
       h += '<div class="ab ql" style="' + prP_(cx - 28, lay.labelY - 8, 56, 16) + fs(0.034) + '">' + prEsc_(String(sn).slice(-4)) + '</div>';
-      if (o.qr) h += '<div class="ab qr" style="' + prP_(cx - 25, lay.qrTop, 50, 50) + '">' + prQrSvg_(sn) + '</div>';
+      h += '<div class="ab qr" style="' + prP_(cx - 25, lay.qrTop, 50, 50) + '">' + prQrSvg_(sn) + '</div>';
       if (o.box) h += '<div class="ab qb" style="' + prP_(cx - 26, lay.boxTop, 52, 25) + '"></div>';
     });
   }
@@ -9511,8 +9510,13 @@ function prTab(which) {
   document.getElementById('pr-remark-wrap').style.display = which === 'pallet' ? 'flex' : 'none';
   document.getElementById('pr-opt-pallet-wrap').style.display = which === 'carton' ? 'block' : 'none';
   document.getElementById('pr-opt-qr-wrap').style.display = which === 'carton' ? 'block' : 'none';
+  prQrOptChange();
   document.getElementById('pr-tab-note').innerText = tr(which === 'pallet' ? 'pr_note_pallet' : 'pr_note_carton');
   prSearch();
+}
+function prQrOptChange() {      // 空格接在 QR Code 下面：沒勾 QR Code 時，空格不能選，單子維持原本的樣式
+  const on = document.getElementById('pr-opt-qr').checked, box = document.getElementById('pr-opt-box');
+  box.disabled = !on; document.getElementById('pr-opt-box-lab').style.opacity = on ? '1' : '0.45';
 }
 function prFilters_() {
   const v = function(id) { return document.getElementById(id).value.trim(); };
@@ -9663,7 +9667,7 @@ function prPrint() {
   const dv = document.getElementById('pr-date').value;
   const date = dv ? { y: dv.slice(0, 4), m: String(Number(dv.slice(5, 7))), d: String(Number(dv.slice(8, 10))) } : null;
   const opt = { name: document.getElementById('pr-name').value.trim(), date: date, remark: document.getElementById('pr-remark').value.trim(),
-                showPallet: document.getElementById('pr-opt-pallet').checked, qr: document.getElementById('pr-opt-qr').checked, box: document.getElementById('pr-opt-box').checked };
+                showPallet: document.getElementById('pr-opt-pallet').checked, qr: document.getElementById('pr-opt-qr').checked, box: document.getElementById('pr-opt-qr').checked && document.getElementById('pr-opt-box').checked };
   const over = prState.tab === 'carton' && opt.qr ? sel.filter(function(c) { return Number(c[5]) > PR_QR_MAX; }).length : 0;
   if (over > 0 && !confirm(tr('pr_qr_more_confirm', { n: over, max: PR_QR_MAX }))) return;
   const built = prState.tab === 'pallet' ? prPalletPages_(sel, opt) : prCartonPages_(sel, opt);
